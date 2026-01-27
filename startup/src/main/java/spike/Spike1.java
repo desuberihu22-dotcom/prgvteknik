@@ -1,71 +1,99 @@
 package spike;
 
-import db.DbConnectionManager;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-//import java.util.ArrayList;
+import domain.Employee;
+import domain.Room;
+import repository.EmployeeDao;
+import repository.RoomDao;
+
+import java.util.List;
 
 /**
  *
- * @author awi
+ * @author Desbele Berihu
  */
 public class Spike1 {
 
+    private final EmployeeDao employeeDao = new EmployeeDao();
+    private final RoomDao roomDao = new RoomDao();
+
     public static void main(String[] args) {
-        // Om systemet visar fel encoding kan man behöva "tvinga fram" utf-8
-        System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
-        System.setErr(new PrintStream(System.err, true, StandardCharsets.UTF_8));
+        new Spike1().run();
+    }
 
-        DbConnectionManager dbConManagerSingleton = DbConnectionManager.getInstance();
-        //ArrayList<Person> list = new ArrayList<>();
-        String name = "";
-        try {
-            ResultSet resultSet = dbConManagerSingleton.excecuteQuery("SELECT id, first_name, last_name, birth_year FROM lab_people");
-            while (resultSet.next()) {
-                System.out.printf("Id: %d, Name: %s, Birth year: %d\n",
-                        resultSet.getInt(1),
-                        resultSet.getString(2).trim() + " " + resultSet.getString(3).trim(),
-                        resultSet.getInt(4));
-                // Debug kod har legat här
-                //name = resultSet.getString(2).trim(); // används för debug för encoding
-            }
-            dbConManagerSingleton.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
+    private void run() {
+        System.out.println("TEST AV EMPLOYEE DAO");
+        testEmployeeCrud();
+
+        System.out.println();
+        System.out.println();
+        System.out.println();
+        System.out.println("TEST AV ROOM DAO");
+        testRoomCrud();
+    }
+
+    private void testEmployeeCrud() {
+
+        Employee e = new Employee("Test", "Person", 1995);
+
+        System.out.println("Skapar employee...");
+        Employee created = employeeDao.save(e);
+        System.out.println("Skapad: " + created);
+
+        int id = created.getId();
+
+        System.out.println("Hämtar employee med id " + id);
+        Employee fromDb = employeeDao.getById(id);
+        System.out.println("Hämtad: " + fromDb);
+
+        System.out.println("Alla employees:");
+        List<Employee> all = employeeDao.findAll();
+        for (Employee emp : all) {
+            System.out.println(emp);
         }
-        // Debug kod har legat här
-        
 
+        System.out.println("Uppdaterar employee...");
+        fromDb.setLastName("Uppdaterad");
+        Employee updated = employeeDao.save(fromDb);
+        System.out.println("Efter uppdatering: " + updated);
+
+        System.out.println("Tar bort employee med id " + id);
+        boolean deleted = employeeDao.delete(id);
+        System.out.println("Borttagen? " + deleted);
+
+        Employee afterDelete = employeeDao.getById(id);
+        System.out.println("Efter delete (borde vara null): " + afterDelete);
+    }
+
+    private void testRoomCrud() {
+
+        Room r = new Room("TestRum", 20, 1);
+
+        System.out.println("Skapar room...");
+        Room created = roomDao.save(r);
+        System.out.println("Skapat: " + created);
+
+        int id = created.getId();
+
+        System.out.println("Hämtar room med id " + id);
+        Room fromDb = roomDao.getById(id);
+        System.out.println("Hämtad: " + fromDb);
+
+        System.out.println("Alla rooms:");
+        List<Room> all = roomDao.findAll();
+        for (Room room : all) {
+            System.out.println(room);
+        }
+
+        System.out.println("Uppdaterar room...");
+        fromDb.setArea(30);
+        Room updated = roomDao.save(fromDb);
+        System.out.println("Efter uppdatering: " + updated);
+
+        System.out.println("Tar bort room med id " + id);
+        boolean deleted = roomDao.delete(id);
+        System.out.println("Borttagen? " + deleted);
+
+        Room afterDelete = roomDao.getById(id);
+        System.out.println("Efter delete (borde vara null): " + afterDelete);
     }
 }
-
-// Platshållare för kod som hälper till att debugga encoding problem med å, ä och ö.
-// Kopiera och klistar in i koden ovan under "Debug kod har legat här"
-/*
-    byte[] bytes = name.getBytes(StandardCharsets.UTF_8);
-    StringBuilder hexString = new StringBuilder();
-    for (byte b : bytes) {
-        hexString.append(String.format("%02X", b));
-    }
-    System.out.println("Name in HEX: " + hexString);
-    for (int i = 0; i < name.length(); i++) {
-        char c = name.charAt(i);
-        System.out.printf("Char: %c, Unicode: %04x%n", c, (int) c);
-    }
-    System.out.println("Default Charset: " + java.nio.charset.Charset.defaultCharset());
-    System.out.println("file.encoding: " + System.getProperty("file.encoding"));
-    System.out.println("println: " + name);
-    System.out.printf("printf s: %s%n", name);
-    System.out.printf("printf c: %c%n", name.charAt(0));
-    System.out.println("System.out charset: " + System.out.charset());
-  */  
-
-// Följande är VM options som skall in under VM options i 
-// Project->Properties->Run om inte Å, Ä och Ö fungerar.
-// Observera att det inte fungerar om man kör run direkt på en fil
-/*
-    -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8
-
-*/

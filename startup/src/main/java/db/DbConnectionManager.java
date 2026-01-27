@@ -131,5 +131,9 @@ public class DbConnectionManager {
             connection = null;
         }
     }
+   public PreparedStatement prepareStatement(String statementString,int a) throws SQLException {
+        return this.getConnection().prepareStatement(statementString, a);
+    }
+
 
 }
