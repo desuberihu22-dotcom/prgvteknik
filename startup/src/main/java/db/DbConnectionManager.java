@@ -131,9 +131,16 @@ public class DbConnectionManager {
             connection = null;
         }
     }
-   public PreparedStatement prepareStatement(String statementString,int a) throws SQLException {
+
+    /**
+     * Den här metoden används när vi vill skapa ett PreparedStatement och
+     * samtidigt kunna få tillbaka det id som databasen skapar automatiskt.
+     *
+     * Den används till exempel vid INSERT, när en ny rad sparas i databasen och
+     * vi behöver veta vilket id objektet fick.
+     */
+    public PreparedStatement prepareStatement(String statementString, int a) throws SQLException {
         return this.getConnection().prepareStatement(statementString, a);
     }
-
 
 }

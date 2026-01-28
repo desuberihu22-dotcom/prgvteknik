@@ -27,7 +27,7 @@ public class EmployeeDao {
     /**
      * Hämtar alla employees från tabellen lab_people.
      *
-     * Här används excecuteQuery eftersom SQL-frågan är fast och inte innehåller
+     * Här används excecuteQuery eftersom SQL frågan är fast och inte innehåller
      * någon indata från användaren.
      */
     public List<Employee> findAll() {
@@ -165,15 +165,15 @@ public class EmployeeDao {
 
             int raderpåverkade = ps.executeUpdate();
             if (raderpåverkade < 1) {
-                System.err.println("Det hänt inget");
+                throw new IllegalArgumentException("Det hänt inget");
 
-                return null;
             }
 
             dbConnectionManager.close();
             return employee;
 
         } catch (SQLException e) {
+
             return null;
         }
     }

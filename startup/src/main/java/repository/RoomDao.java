@@ -99,8 +99,8 @@ public class RoomDao {
      * Sparar ett rum i databasen. Om rummet inte har id (0) skapas en ny rad.
      * Om rummet har id uppdateras befintlig rad.
      *
-     * @param room
-     * @return
+     * @param Room
+     * @return Room
      *
      */
     public Room save(Room room) {
@@ -165,9 +165,7 @@ public class RoomDao {
 
             int raderpåverkade = ps.executeUpdate();
             if (raderpåverkade < 1) {
-                System.err.println("Det hänt inget");
-
-                return null;
+                throw new IllegalArgumentException("Det hände inget");
             }
             dbConnectionManager.close();
             return room;
@@ -193,8 +191,7 @@ public class RoomDao {
         String sql = "DELETE FROM " + tableName + " WHERE id = ?";
 
         try {
-            PreparedStatement ps
-                    = dbConnectionManager.prepareStatement(sql);
+            PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
 
             ps.setInt(1, id);
 
