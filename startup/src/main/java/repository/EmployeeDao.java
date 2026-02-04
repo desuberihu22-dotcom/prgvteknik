@@ -15,7 +15,7 @@ import java.util.List;
  *
  * @author Desbele Berihu
  */
-public class EmployeeDao {
+public class EmployeeDao implements Dao<Employee> {
 
     DbConnectionManager dbConnectionManager = null;
     String tableName = "lab_people";
@@ -30,6 +30,7 @@ public class EmployeeDao {
      * Här används excecuteQuery eftersom SQL frågan är fast och inte innehåller
      * någon indata från användaren.
      */
+    @Override
     public List<Employee> findAll() {
 
         List<Employee> list = new ArrayList<>();
@@ -65,6 +66,7 @@ public class EmployeeDao {
      * PreparedStatement används här eftersom id sätts in i SQL-frågan. Det
      * skyddar mot SQL Injection och är det sätt läraren pratar om.
      */
+    @Override
     public Employee getById(int id) {
 
         String sql = "SELECT id, first_name, last_name, birth_year FROM "
@@ -101,6 +103,7 @@ public class EmployeeDao {
      * Har employee id = 0 INSERT (ny rad) Har employee ett id UPDATE (uppdatera
      * befintlig rad)
      */
+    @Override
     public Employee save(Employee employee) {
         if (employee.getId() == 0) {
             return insert(employee);
@@ -179,33 +182,38 @@ public class EmployeeDao {
     }
 
     /**
-     * DELETE tar bort en employee på id.
+     * Tar bort en employee baserat på id.
      *
-     * PreparedStatement används eftersom id sätts in som parameter i SQL
-     * frågan. Metoden returnerar ett boolean-värde i stället för ett
-     * Employee-objekt eftersom objektet inte längre finns kvar efter att det
-     * har tagits bort ur databasen. Returnvärdet används därför för att visa om
-     * borttagningen lyckades eller inte.
+     * Metoden hämtar först employee från databasen. Om ingen employee finns med
+     * det angivna id:t returneras null. Om employee finns tas den bort ur
+     * databasen och det borttagna objektet returneras.
      *
-     * @param id
-     * @return true om en rad togs bort, annars false.
+     * På så sätt kan den kod som anropar metoden se vilket objekt som togs
+     * bort, eller att inget togs bort alls.
+     *
+     * @param id id för den employee som ska tas bort
+     * @return den borttagna employee, eller null om ingen employee hittades
      */
-    public boolean delete(int id) {
+    @Override
+    public Employee delete(int id) {
+        Employee toDelete = getById(id);
+        if (toDelete == null) {
+            return null;
+        }
 
         String sql = "DELETE FROM " + tableName + " WHERE id = ?";
 
         try {
             PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
             ps.setInt(1, id);
-
-            int rows = ps.executeUpdate();
-
+            ps.executeUpdate();
             dbConnectionManager.close();
-            return rows > 0;
+
+            return toDelete;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new RuntimeException(e);
         }
     }
+
 }

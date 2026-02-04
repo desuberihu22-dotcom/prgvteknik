@@ -80,7 +80,7 @@ public class Employee {
      */
     public final void setBirthYear(int birthYear) {
         int currentYear = java.time.Year.now().getValue();
-        if (birthYear <= 0 || birthYear > currentYear) {
+        if (birthYear <= 1900 || birthYear > currentYear) {
             throw new IllegalArgumentException("Födelseår är ogiltigt");
         }
         this.birthYear = birthYear;

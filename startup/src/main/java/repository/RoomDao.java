@@ -15,7 +15,7 @@ import java.util.List;
  *
  * @author Desbele Berihu
  */
-public class RoomDao {
+public class RoomDao implements Dao<Room> {
 
     DbConnectionManager dbConnectionManager = null;
     String tableName = "lab_room";
@@ -29,6 +29,7 @@ public class RoomDao {
      *
      * @return
      */
+    @Override
     public List<Room> findAll() {
 
         List<Room> list = new ArrayList<>();
@@ -64,6 +65,7 @@ public class RoomDao {
      * @return
      *
      */
+    @Override
     public Room getById(int id) {
 
         String sql = "SELECT id, room_name, area, employee_id FROM "
@@ -103,6 +105,7 @@ public class RoomDao {
      * @return Room
      *
      */
+    @Override
     public Room save(Room room) {
         if (room.getId() == 0) {
             return insert(room);
@@ -179,30 +182,38 @@ public class RoomDao {
     /**
      * Tar bort ett rum baserat på id.
      *
-     * Metoden returnerar ett boolean-värde i stället för ett Room objekt
-     * eftersom objektet inte längre finns kvar efter att det har tagits bort ur
-     * databasen. Returnvärdet används därför för att visa om borttagningen
-     * lyckades eller inte.
+     * Metoden hämtar först rummet från databasen. Om inget rum finns med det
+     * angivna id:t returneras null. Om rummet finns tas det bort ur databasen
+     * och det borttagna rummet returneras.
      *
-     * @return true om en rad togs bort, annars false
+     * På så sätt kan den kod som anropar metoden se vilket rum som togs bort,
+     * eller att inget rum togs bort alls.
+     *
+     * @param id id för det rum som ska tas bort
+     * @return det borttagna rummet, eller null om inget rum hittades
      */
-    public boolean delete(int id) {
+    @Override
+
+    public Room delete(int id) {
+
+        Room toDelete = getById(id);
+        if (toDelete == null) {
+            return null;
+        }
 
         String sql = "DELETE FROM " + tableName + " WHERE id = ?";
 
         try {
             PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
-
             ps.setInt(1, id);
-
-            int rows = ps.executeUpdate();
+            ps.executeUpdate();
 
             dbConnectionManager.close();
-            return rows > 0;
+            return toDelete;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new RuntimeException(e);
         }
     }
+
 }

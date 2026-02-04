@@ -57,7 +57,7 @@ public class Spike1 {
         System.out.println("Efter uppdatering: " + updated);
 
         System.out.println("Tar bort employee med id " + id);
-        boolean deleted = employeeDao.delete(id);
+        Employee deleted = employeeDao.delete(id);
         System.out.println("Borttagen? " + deleted);
 
         Employee afterDelete = employeeDao.getById(id);
@@ -90,7 +90,7 @@ public class Spike1 {
         System.out.println("Efter uppdatering: " + updated);
 
         System.out.println("Tar bort room med id " + id);
-        boolean deleted = roomDao.delete(id);
+        Room deleted = roomDao.delete(id);
         System.out.println("Borttagen? " + deleted);
 
         Room afterDelete = roomDao.getById(id);
