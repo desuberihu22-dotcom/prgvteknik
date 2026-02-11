@@ -66,7 +66,7 @@ public class Spike1 {
 
     private void testRoomCrud() {
 
-        Room r = new Room("TestRum", 20, 1);
+        Room r = new Room("TestRum", 18, 23);
 
         System.out.println("Skapar room...");
         Room created = roomDao.save(r);

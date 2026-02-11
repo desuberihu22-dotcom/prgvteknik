@@ -32,7 +32,6 @@ public class EmployeeDao implements Dao<Employee> {
      */
     @Override
     public List<Employee> findAll() {
-
         List<Employee> list = new ArrayList<>();
 
         try {
@@ -41,7 +40,6 @@ public class EmployeeDao implements Dao<Employee> {
             );
 
             while (resultSet.next()) {
-                // hellre kolumnnamn än index för tydlighet
                 Employee e = new Employee(
                         resultSet.getInt("id"),
                         resultSet.getString("first_name").trim(),
@@ -64,7 +62,7 @@ public class EmployeeDao implements Dao<Employee> {
      * Hämtar en employee på id.
      *
      * PreparedStatement används här eftersom id sätts in i SQL-frågan. Det
-     * skyddar mot SQL Injection och är det sätt läraren pratar om.
+     * skyddar mot SQL Injection.
      */
     @Override
     public Employee getById(int id) {
@@ -131,7 +129,6 @@ public class EmployeeDao implements Dao<Employee> {
 
             ps.executeUpdate();
 
-            // hämta auto genererat id från databasen
             ResultSet keys = ps.getGeneratedKeys();
             if (keys.next()) {
                 return new Employee(keys.getInt(1), employee.getFirstName(), employee.getLastName(), employee.getBirthYear());
@@ -154,9 +151,7 @@ public class EmployeeDao implements Dao<Employee> {
      */
     private Employee update(Employee employee) {
 
-        String sql = "UPDATE " + tableName
-                + " SET first_name = ?, last_name = ?, birth_year = ?"
-                + " WHERE id = ?";
+        String sql = "UPDATE " + tableName + " SET first_name = ?, last_name = ?, birth_year = ?" + " WHERE id = ?";
 
         try {
             PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
@@ -187,9 +182,6 @@ public class EmployeeDao implements Dao<Employee> {
      * Metoden hämtar först employee från databasen. Om ingen employee finns med
      * det angivna id:t returneras null. Om employee finns tas den bort ur
      * databasen och det borttagna objektet returneras.
-     *
-     * På så sätt kan den kod som anropar metoden se vilket objekt som togs
-     * bort, eller att inget togs bort alls.
      *
      * @param id id för den employee som ska tas bort
      * @return den borttagna employee, eller null om ingen employee hittades

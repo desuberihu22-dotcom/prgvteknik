@@ -1,8 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package domain;
+
+import java.time.LocalDate;
 
 /**
  *
@@ -33,8 +31,8 @@ public class Employee {
     }
 
     /**
-     * setId är speciell: 0 är tillåtet för nya objekt - negativa värden är
-     * inte tillåtna
+     * setId är speciell: 0 är tillåtet för nya objekt - negativa värden är inte
+     * tillåtna
      */
     private void setId(int id) {
         if (id < 0) {
@@ -48,11 +46,11 @@ public class Employee {
     }
 
     /**
-     * Förnamn får inte vara null eller tomt.
+     * Förnamn får inte vara null eller tomt och inte längre än 50 tecken.
      */
     public void setFirstName(String firstName) {
         if (firstName == null || firstName.isBlank() || firstName.length() > 50) {
-            throw new IllegalArgumentException("Förnamn får inte vara tomt och inte längre än 50 täcken");
+            throw new IllegalArgumentException("Förnamn får inte vara tomt och inte längre än 50 tecken");
         }
         this.firstName = firstName.trim();
     }
@@ -62,11 +60,11 @@ public class Employee {
     }
 
     /**
-     * Efternamn får inte vara null eller tomt.
+     * Efternamn får inte vara null eller tomt och inte längre än 50 tecken.
      */
     public void setLastName(String lastName) {
         if (lastName == null || lastName.isBlank() || lastName.length() > 50) {
-            throw new IllegalArgumentException("LastName får inte vara tomt och inte längre än 50 täcken");
+            throw new IllegalArgumentException("LastName får inte vara tomt och inte längre än 50 tecken");
         }
         this.lastName = lastName.trim();
     }
@@ -79,7 +77,7 @@ public class Employee {
      * Birth year måste vara rimligt. (inte i framtiden)
      */
     public final void setBirthYear(int birthYear) {
-        int currentYear = java.time.Year.now().getValue();
+        int currentYear = LocalDate.now().getYear();
         if (birthYear <= 1900 || birthYear > currentYear) {
             throw new IllegalArgumentException("Födelseår är ogiltigt");
         }
