@@ -10,20 +10,30 @@ import repository.EmployeeDao;
  */
 public class EmployeeService {
 
-    public List<Employee> getAill() {
-        return new EmployeeDao().findAll();
+    private EmployeeDao employeeDao;
+
+    public EmployeeService(EmployeeDao employeeDao) {
+        this.employeeDao = employeeDao;
+    }
+
+    public EmployeeService() {
+        this.employeeDao = new EmployeeDao();
+    }
+
+    public List<Employee> findAll() {
+        return employeeDao.findAll();
     }
 
     public Employee getById(int id) {
-        return new EmployeeDao().getById(id);
+        return employeeDao.getById(id);
     }
 
     public Employee save(Employee employee) {
-        return new EmployeeDao().save(employee);
+        return employeeDao.save(employee);
     }
 
     public Employee delete(int id) {
-        return new EmployeeDao().delete(id);
+        return employeeDao.delete(id);
     }
 
 }
