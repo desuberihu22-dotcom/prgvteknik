@@ -19,7 +19,7 @@ import static org.mockito.Mockito.*;
  * mockad DbConnectionManager. Syftet är att verifiera att EmployeeDao fungerar
  * korrekt utan riktig databas.
  *
- * @author Desbele Berihu 
+ * @author Desbele Berihu  
  */
 public class EmployeeDaoTest {
 
