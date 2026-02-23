@@ -1,4 +1,3 @@
-
 package service.employee;
 
 import domain.Employee;
@@ -8,11 +7,22 @@ import repository.EmployeeDao;
 /**
  *
  * @author Desbele Berihu
+ *
  */
 public class ListAllEmployeeService {
 
+    private final EmployeeDao dao;
+
+    public ListAllEmployeeService() {
+        this(new EmployeeDao());
+    }
+
+    public ListAllEmployeeService(EmployeeDao dao) {
+        this.dao = dao;
+    }
+
     public List<Employee> execute() {
-        return new EmployeeDao().findAll();
+        return dao.findAll();
     }
 
 }

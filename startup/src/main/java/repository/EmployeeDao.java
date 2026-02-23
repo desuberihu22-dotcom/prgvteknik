@@ -23,6 +23,10 @@ public class EmployeeDao implements Dao<Employee> {
     public EmployeeDao() {
         dbConnectionManager = DbConnectionManager.getInstance();
     }
+    public EmployeeDao(DbConnectionManager dbConnectionManager){
+        this.dbConnectionManager=dbConnectionManager;
+        
+    }
 
     /**
      * Hämtar alla employees från tabellen lab_people.
@@ -73,7 +77,7 @@ public class EmployeeDao implements Dao<Employee> {
         try {
             PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
             ps.setInt(1, id);
-
+            
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {

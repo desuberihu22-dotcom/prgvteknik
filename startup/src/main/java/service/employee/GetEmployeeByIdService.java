@@ -5,17 +5,24 @@ import repository.EmployeeDao;
 
 /**
  *
- * @author Desbele Beihu
+ * @author Desbele Berihu
+ *
  */
-
 public class GetEmployeeByIdService {
-    private int id;
-    
-    public GetEmployeeByIdService( int id){
-        this.id= id;
+
+    private final EmployeeDao dao;
+    private final int id;
+
+    public GetEmployeeByIdService(int id) {
+        this(new EmployeeDao(), id);
     }
-    public Employee execute(){
-        return  new EmployeeDao().getById(id);
+
+    public GetEmployeeByIdService(EmployeeDao dao, int id) {
+        this.dao = dao;
+        this.id = id;
     }
-    
+
+    public Employee execute() {
+        return dao.getById(id);
+    }
 }

@@ -9,14 +9,19 @@ import repository.RoomDao;
  */
 public class DeleteRoomService {
 
-    private int id;
+    private final RoomDao dao;
+    private final int id;
 
     public DeleteRoomService(int id) {
+        this(new RoomDao(), id);
+    }
+
+    public DeleteRoomService(RoomDao dao, int id) {
+        this.dao = dao;
         this.id = id;
     }
 
     public Room execute() {
-        return new RoomDao().delete(id);
+        return dao.delete(id);
     }
-
 }

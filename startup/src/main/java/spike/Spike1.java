@@ -60,6 +60,12 @@ public class Spike1 {
         Employee deleted = employeeDao.delete(id);
         System.out.println("Borttagen? " + deleted);
 
+        System.out.println("Alla employees:");
+        List<Employee> alla = employeeDao.findAll();
+        for (Employee emp : alla) {
+            System.out.println(emp);
+        }
+
         Employee afterDelete = employeeDao.getById(id);
         System.out.println("Efter delete (borde vara null): " + afterDelete);
     }

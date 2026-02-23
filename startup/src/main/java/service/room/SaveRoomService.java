@@ -9,15 +9,19 @@ import repository.RoomDao;
  */
 public class SaveRoomService {
 
-    private Room room;
+    private final RoomDao dao;
+    private final Room room;
 
     public SaveRoomService(Room room) {
-        this.room = room;
+        this(new RoomDao(), room);
+    }
 
+    public SaveRoomService(RoomDao dao, Room room) {
+        this.dao = dao;
+        this.room = room;
     }
 
     public Room execute() {
-        return new RoomDao().save(room);
+        return dao.save(room);
     }
-
 }
