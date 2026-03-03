@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package repository;
 
 import db.DbConnectionManager;
@@ -12,99 +8,81 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * EmployeeDao sköter alla databasanrop för Employee-objekt. Den kan hämta,
+ * spara, uppdatera och ta bort anställda i tabellen lab_people, samt slå upp en
+ * anställd via kort-id.
  *
  * @author Desbele Berihu
  */
 public class EmployeeDao implements Dao<Employee> {
 
-    DbConnectionManager dbConnectionManager = null;
-    String tableName = "lab_people";
+    private final DbConnectionManager dbConnectionManager;
+    private final String tableName = "lab_people";
 
     public EmployeeDao() {
-        dbConnectionManager = DbConnectionManager.getInstance();
-    }
-    public EmployeeDao(DbConnectionManager dbConnectionManager){
-        this.dbConnectionManager=dbConnectionManager;
-        
+        this(DbConnectionManager.getInstance());
     }
 
-    /**
-     * Hämtar alla employees från tabellen lab_people.
-     *
-     * Här används excecuteQuery eftersom SQL frågan är fast och inte innehåller
-     * någon indata från användaren.
-     */
+    public EmployeeDao(DbConnectionManager dbConnectionManager) {
+        this.dbConnectionManager = dbConnectionManager;
+    }
+
     @Override
     public List<Employee> findAll() {
         List<Employee> list = new ArrayList<>();
 
+        String sql = "SELECT id, first_name, last_name, birth_year, card_id FROM " + tableName;
+
         try {
-            ResultSet resultSet = dbConnectionManager.excecuteQuery(
-                    "SELECT id, first_name, last_name, birth_year FROM " + tableName
-            );
+            ResultSet resultSet = dbConnectionManager.excecuteQuery(sql);
 
             while (resultSet.next()) {
                 Employee e = new Employee(
                         resultSet.getInt("id"),
                         resultSet.getString("first_name").trim(),
                         resultSet.getString("last_name").trim(),
-                        resultSet.getInt("birth_year")
+                        resultSet.getInt("birth_year"),
+                        resultSet.getInt("card_id")
                 );
                 list.add(e);
             }
 
-            dbConnectionManager.close();
+            return list;
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
-
-        return list;
     }
 
-    /**
-     * Hämtar en employee på id.
-     *
-     * PreparedStatement används här eftersom id sätts in i SQL-frågan. Det
-     * skyddar mot SQL Injection.
-     */
     @Override
     public Employee getById(int id) {
 
-        String sql = "SELECT id, first_name, last_name, birth_year FROM "
+        String sql = "SELECT id, first_name, last_name, birth_year, card_id FROM "
                 + tableName + " WHERE id = ?";
 
         try {
             PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
             ps.setInt(1, id);
-            
+
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                Employee e = new Employee(
+                return new Employee(
                         rs.getInt("id"),
                         rs.getString("first_name").trim(),
                         rs.getString("last_name").trim(),
-                        rs.getInt("birth_year")
+                        rs.getInt("birth_year"),
+                        rs.getInt("card_id")
                 );
-                dbConnectionManager.close();
-                return e;
             }
 
-            dbConnectionManager.close();
+            return null;
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
-        return null;
     }
 
-    /**
-     * Sparar en employee.
-     *
-     * Har employee id = 0 INSERT (ny rad) Har employee ett id UPDATE (uppdatera
-     * befintlig rad)
-     */
     @Override
     public Employee save(Employee employee) {
         if (employee.getId() == 0) {
@@ -114,15 +92,10 @@ public class EmployeeDao implements Dao<Employee> {
         }
     }
 
-    /**
-     * INSERT lägger in en ny employee i databasen.
-     *
-     * PreparedStatement används eftersom data skickas in i SQL frågan.
-     */
     private Employee insert(Employee employee) {
 
         String sql = "INSERT INTO " + tableName
-                + " (first_name, last_name, birth_year) VALUES (?, ?, ?)";
+                + " (first_name, last_name, birth_year, card_id) VALUES (?, ?, ?, ?)";
 
         try {
             PreparedStatement ps = dbConnectionManager.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
@@ -130,32 +103,32 @@ public class EmployeeDao implements Dao<Employee> {
             ps.setString(1, employee.getFirstName());
             ps.setString(2, employee.getLastName());
             ps.setInt(3, employee.getBirthYear());
+            ps.setInt(4, employee.getCardId());
 
             ps.executeUpdate();
 
             ResultSet keys = ps.getGeneratedKeys();
             if (keys.next()) {
-                return new Employee(keys.getInt(1), employee.getFirstName(), employee.getLastName(), employee.getBirthYear());
-
+                return new Employee(
+                        keys.getInt(1),
+                        employee.getFirstName(),
+                        employee.getLastName(),
+                        employee.getBirthYear(),
+                        employee.getCardId()
+                );
             }
 
-            dbConnectionManager.close();
             return employee;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
+            throw new RuntimeException(e);
         }
     }
 
-    /**
-     * UPDATE uppdaterar en befintlig employee.
-     *
-     * PreparedStatement används eftersom värden sätts in i SQL frågan.
-     */
     private Employee update(Employee employee) {
 
-        String sql = "UPDATE " + tableName + " SET first_name = ?, last_name = ?, birth_year = ?" + " WHERE id = ?";
+        String sql = "UPDATE " + tableName
+                + " SET first_name = ?, last_name = ?, birth_year = ?, card_id = ? WHERE id = ?";
 
         try {
             PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
@@ -163,33 +136,21 @@ public class EmployeeDao implements Dao<Employee> {
             ps.setString(1, employee.getFirstName());
             ps.setString(2, employee.getLastName());
             ps.setInt(3, employee.getBirthYear());
-            ps.setInt(4, employee.getId());
+            ps.setInt(4, employee.getCardId());
+            ps.setInt(5, employee.getId());
 
-            int raderpåverkade = ps.executeUpdate();
-            if (raderpåverkade < 1) {
-                throw new IllegalArgumentException("Det hänt inget");
-
+            int rowsAffected = ps.executeUpdate();
+            if (rowsAffected < 1) {
+                throw new IllegalArgumentException("Ingen employee med id " + employee.getId() + " kunde uppdateras");
             }
 
-            dbConnectionManager.close();
             return employee;
 
         } catch (SQLException e) {
-
-            return null;
+            throw new RuntimeException(e);
         }
     }
 
-    /**
-     * Tar bort en employee baserat på id.
-     *
-     * Metoden hämtar först employee från databasen. Om ingen employee finns med
-     * det angivna id:t returneras null. Om employee finns tas den bort ur
-     * databasen och det borttagna objektet returneras.
-     *
-     * @param id id för den employee som ska tas bort
-     * @return den borttagna employee, eller null om ingen employee hittades
-     */
     @Override
     public Employee delete(int id) {
         Employee toDelete = getById(id);
@@ -203,7 +164,6 @@ public class EmployeeDao implements Dao<Employee> {
             PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
             ps.setInt(1, id);
             ps.executeUpdate();
-            dbConnectionManager.close();
 
             return toDelete;
 
@@ -212,4 +172,34 @@ public class EmployeeDao implements Dao<Employee> {
         }
     }
 
+    /**
+     * Hämtar en employee baserat på cardId (används i
+     * CreateNewCleaningCommand).
+     */
+    public Employee getByCardId(int cardId) {
+        String sql = "SELECT id, first_name, last_name, birth_year, card_id FROM "
+                + tableName + " WHERE card_id = ?";
+
+        try {
+            PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
+            ps.setInt(1, cardId);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return new Employee(
+                        rs.getInt("id"),
+                        rs.getString("first_name").trim(),
+                        rs.getString("last_name").trim(),
+                        rs.getInt("birth_year"),
+                        rs.getInt("card_id")
+                );
+            }
+
+            return null;
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

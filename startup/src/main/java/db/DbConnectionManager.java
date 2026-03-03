@@ -46,6 +46,12 @@ public class DbConnectionManager {
         return instance;
     }
 
+    public void open() {
+        if (connection == null) {
+            getConnection();
+        }
+    }
+
     /**
      * This method creates a connection to the database by a connection URL and
      * a user name and password. It is private because all DB specific is
@@ -89,7 +95,8 @@ public class DbConnectionManager {
      * @throws SQLException
      */
     public ResultSet excecuteQuery(String sqlString) throws SQLException {
-        return this.getStatement(this.getConnection()).executeQuery(sqlString);
+
+        return this.getStatement(this.connection).executeQuery(sqlString);
     }
 
     /**
@@ -105,7 +112,8 @@ public class DbConnectionManager {
      * @throws SQLException
      */
     public PreparedStatement prepareStatement(String statementString) throws SQLException {
-        return this.getConnection().prepareStatement(statementString);
+
+        return this.connection.prepareStatement(statementString);
     }
 
     public void close() {
@@ -140,7 +148,8 @@ public class DbConnectionManager {
      * vi behöver veta vilket id objektet fick.
      */
     public PreparedStatement prepareStatement(String statementString, int a) throws SQLException {
-        return this.getConnection().prepareStatement(statementString, a);
+
+        return this.connection.prepareStatement(statementString, a);
     }
 
 }

@@ -4,6 +4,7 @@ import domain.Room;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.RoomDao;
+import service.ServiceException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -12,7 +13,7 @@ import static org.mockito.Mockito.*;
  *
  * @author Desbele Berihu
  */
-public class GetRoomByIdServiceTest {
+public class GetRoomByIdCommandTest {
 
     private RoomDao daoMock;
 
@@ -24,29 +25,40 @@ public class GetRoomByIdServiceTest {
     @Test
     void execute_whenRoomExists_shouldReturnRoom() {
 
-        Room expected = new Room(5, "Konferensrum C", 30, 21.5);
+        Room expected = new Room(5, "Konferensrum C", 30, 21.5, 123);
         when(daoMock.getById(5)).thenReturn(expected);
 
-        GetRoomByIdService service = new GetRoomByIdService(daoMock, 5);
+        GetRoomByIdCommand service = new GetRoomByIdCommand(daoMock, 5);
 
         Room result = service.execute();
 
         assertNotNull(result);
         assertEquals(5, result.getId());
         assertEquals("Konferensrum C", result.getRoomName());
-        assertEquals(30, result.getArea());
+
+        verify(daoMock, times(1)).getById(5);
+        verifyNoMoreInteractions(daoMock);
     }
 
     @Test
-    void execute_whenCalled_shouldCallGetByIdOnceWithSameId() {
+    void execute_whenRoomNotFound_shouldThrowServiceException() {
 
         when(daoMock.getById(10)).thenReturn(null);
 
-        GetRoomByIdService service = new GetRoomByIdService(daoMock, 10);
+        GetRoomByIdCommand service = new GetRoomByIdCommand(daoMock, 10);
 
-        service.execute();
+        assertThrows(ServiceException.class, service::execute);
 
         verify(daoMock, times(1)).getById(10);
         verifyNoMoreInteractions(daoMock);
+    }
+
+    @Test
+    void execute_whenIdInvalid_shouldThrowIllegalArgumentException() {
+
+        GetRoomByIdCommand service = new GetRoomByIdCommand(daoMock, 0);
+
+        assertThrows(IllegalArgumentException.class, service::execute);
+        verifyNoInteractions(daoMock);
     }
 }

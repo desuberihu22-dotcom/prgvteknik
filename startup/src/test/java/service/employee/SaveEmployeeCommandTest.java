@@ -4,6 +4,7 @@ import domain.Employee;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.EmployeeDao;
+import service.ServiceException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -12,8 +13,7 @@ import static org.mockito.Mockito.*;
  *
  * @author Desbele Berihu
  */
-
-public class SaveEmployeeServiceTest {
+public class SaveEmployeeCommandTest {
 
     private EmployeeDao daoMock;
 
@@ -30,7 +30,7 @@ public class SaveEmployeeServiceTest {
 
         when(daoMock.save(input)).thenReturn(saved);
 
-        SaveEmployeeService service = new SaveEmployeeService(daoMock, input);
+        SaveEmployeeCommand service = new SaveEmployeeCommand(daoMock, input);
 
         Employee result = service.execute();
 
@@ -46,9 +46,24 @@ public class SaveEmployeeServiceTest {
         Employee input = new Employee(0, "Test", "User", 1990);
         when(daoMock.save(input)).thenReturn(input);
 
-        SaveEmployeeService service = new SaveEmployeeService(daoMock, input);
+        SaveEmployeeCommand service = new SaveEmployeeCommand(daoMock, input);
 
         service.execute();
+
+        verify(daoMock, times(1)).save(input);
+        verifyNoMoreInteractions(daoMock);
+    }
+
+    @Test
+    void execute_whenDaoThrowsRuntimeException_shouldThrowServiceException() {
+
+        Employee input = new Employee(0, "Fel", "User", 1990);
+        when(daoMock.save(input)).thenThrow(new RuntimeException("DB-fel vid save"));
+
+        SaveEmployeeCommand service = new SaveEmployeeCommand(daoMock, input);
+
+        ServiceException ex = assertThrows(ServiceException.class, service::execute);
+        assertTrue(ex.getMessage().contains("DB-fel"));
 
         verify(daoMock, times(1)).save(input);
         verifyNoMoreInteractions(daoMock);

@@ -1,8 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package domain;
+
+import java.util.Objects;
 
 /**
  * Room är en entitet som beskriver ett rum i systemet.
@@ -21,49 +19,24 @@ public class Room {
     private String roomName;
     private int area;
     private double roomTemperature;
+    private int readerId;
 
-    /**
-     * Skapar ett nytt rum som ännu inte finns i databasen. Id sätts till 0 och
-     * kommer att skapas av databasen.
-     *
-     * @param roomName rummets namn
-     * @param area rummets area
-     * @param roomTemperature rummets temperatur i grader Celsius
-     */
-    public Room(String roomName, int area, double roomTemperature) {
-        this(0, roomName, area, roomTemperature);
+    public Room(String roomName, int area, double roomTemperature, int readerId) {
+        this(0, roomName, area, roomTemperature, readerId);
     }
 
-    /**
-     * Skapar ett rum som redan finns i databasen.
-     *
-     * @param id rummets id
-     * @param roomName rummets namn
-     * @param area rummets area
-     * @param roomTemperature rummets temperatur i grader Celsius
-     */
-    public Room(int id, String roomName, int area, double roomTemperature) {
+    public Room(int id, String roomName, int area, double roomTemperature, int readerId) {
         setId(id);
         setRoomName(roomName);
         setArea(area);
         setRoomTemperature(roomTemperature);
+        setReaderId(readerId);
     }
 
-    /**
-     * Returnerar rummets id.
-     *
-     * @return rummets id
-     */
     public int getId() {
         return id;
     }
 
-    /**
-     * Sätter id för rummet. Id får inte vara negativt. Värdet 0 används för nya
-     * rum som ännu inte sparats.
-     *
-     * @param id rummets id
-     */
     private void setId(int id) {
         if (id < 0) {
             throw new IllegalArgumentException("Id får inte vara negativt");
@@ -71,21 +44,10 @@ public class Room {
         this.id = id;
     }
 
-    /**
-     * Returnerar rummets namn.
-     *
-     * @return rummets namn
-     */
     public String getRoomName() {
         return roomName;
     }
 
-    /**
-     * Sätter rummets namn. Namnet får inte vara null, tomt eller längre än 50
-     * tecken.
-     *
-     * @param roomName rummets namn
-     */
     public void setRoomName(String roomName) {
         if (roomName == null || roomName.isBlank() || roomName.length() > 50) {
             throw new IllegalArgumentException(
@@ -95,20 +57,10 @@ public class Room {
         this.roomName = roomName.trim();
     }
 
-    /**
-     * Returnerar rummets area.
-     *
-     * @return rummets area
-     */
     public int getArea() {
         return area;
     }
 
-    /**
-     * Sätter rummets area. Arean måste vara större än 0.
-     *
-     * @param area rummets area
-     */
     public void setArea(int area) {
         if (area <= 0) {
             throw new IllegalArgumentException("Area måste vara större än 0");
@@ -116,11 +68,6 @@ public class Room {
         this.area = area;
     }
 
-    /**
-     * Returnerar rummets temperatur.
-     *
-     * @return rummets temperatur i grader Celsius
-     */
     public double getRoomTemperature() {
         return roomTemperature;
     }
@@ -145,12 +92,40 @@ public class Room {
         this.roomTemperature = roomTemperature;
     }
 
-    /**
-     * Returnerar en text som beskriver rummet.
-     *
-     * @return textrepresentation av rummet
-     */
+    public int getReaderId() {
+        return readerId;
+    }
+
+    public void setReaderId(int readerId) {
+        if (readerId < 0) {
+            throw new IllegalArgumentException("readerId får inte vara negativt");
+        }
+        this.readerId = readerId;
+    }
+
     @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Room)) {
+            return false;
+        }
+
+        Room room = (Room) o;
+
+        return id == room.id
+                && area == room.area
+                && Double.compare(room.roomTemperature, roomTemperature) == 0
+                && readerId == room.readerId
+                && Objects.equals(roomName, room.roomName);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, roomName, area, roomTemperature, readerId);
+    }
+
     public String toString() {
         return "Room{id=" + id + ", roomName=" + roomName + ", area=" + area + ", roomTemperature=" + roomTemperature + '}';
     }

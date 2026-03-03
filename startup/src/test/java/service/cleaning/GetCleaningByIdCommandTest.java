@@ -1,0 +1,65 @@
+package service.cleaning;
+
+import domain.Cleaning;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import repository.CleaningDao;
+import service.ServiceException;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+/**
+ *
+ * @author Desbele Berihu
+ */
+public class GetCleaningByIdCommandTest {
+
+    private CleaningDao daoMock;
+
+    @BeforeEach
+    void setUp() {
+        daoMock = mock(CleaningDao.class);
+    }
+
+    @Test
+    void execute_whenCleaningExists_shouldReturnCleaning() {
+        int id = 5;
+
+        Cleaning expected = mock(Cleaning.class);
+        when(daoMock.getById(id)).thenReturn(expected);
+
+        GetCleaningByIdCommand command = new GetCleaningByIdCommand(daoMock, id);
+
+        Cleaning result = command.execute();
+
+        assertNotNull(result);
+        assertSame(expected, result);
+
+        verify(daoMock, times(1)).getById(id);
+        verifyNoMoreInteractions(daoMock);
+    }
+
+    @Test
+    void execute_whenIdIsInvalid_shouldThrowIllegalArgumentException() {
+        GetCleaningByIdCommand command = new GetCleaningByIdCommand(daoMock, 0);
+
+        assertThrows(IllegalArgumentException.class, command::execute);
+
+        verifyNoInteractions(daoMock);
+    }
+
+    @Test
+    void execute_whenCleaningNotFound_shouldThrowServiceException() {
+        int id = 99;
+
+        when(daoMock.getById(id)).thenReturn(null);
+
+        GetCleaningByIdCommand command = new GetCleaningByIdCommand(daoMock, id);
+
+        assertThrows(ServiceException.class, command::execute);
+
+        verify(daoMock, times(1)).getById(id);
+        verifyNoMoreInteractions(daoMock);
+    }
+}

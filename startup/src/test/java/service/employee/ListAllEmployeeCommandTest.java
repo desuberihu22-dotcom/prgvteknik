@@ -4,6 +4,7 @@ import domain.Employee;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.EmployeeDao;
+import service.ServiceException;
 
 import java.util.List;
 
@@ -14,16 +15,15 @@ import static org.mockito.Mockito.*;
  *
  * @author Desbele Berihu
  */
-
-public class ListAllEmployeeServiceTest {
+public class ListAllEmployeeCommandTest {
 
     private EmployeeDao daoMock;
-    private ListAllEmployeeService service;
+    private ListAllEmployeeCommand service;
 
     @BeforeEach
     void setUp() {
         daoMock = mock(EmployeeDao.class);
-        service = new ListAllEmployeeService(daoMock);
+        service = new ListAllEmployeeCommand(daoMock);
     }
 
     @Test
@@ -42,14 +42,18 @@ public class ListAllEmployeeServiceTest {
         assertEquals(2, result.size());
         assertEquals("Kalle", result.get(0).getFirstName());
         assertEquals("Sofia", result.get(1).getFirstName());
+
+        verify(daoMock, times(1)).findAll();
+        verifyNoMoreInteractions(daoMock);
     }
 
     @Test
-    void execute_whenCalled_shouldCallFindAllExactlyOnce() {
+    void execute_whenDaoThrowsRuntimeException_shouldThrowServiceException() {
 
-        when(daoMock.findAll()).thenReturn(List.of());
+        when(daoMock.findAll()).thenThrow(new RuntimeException("DB-fel"));
 
-        service.execute();
+        ServiceException ex = assertThrows(ServiceException.class, service::execute);
+        assertTrue(ex.getMessage().contains("DB-fel"));
 
         verify(daoMock, times(1)).findAll();
         verifyNoMoreInteractions(daoMock);

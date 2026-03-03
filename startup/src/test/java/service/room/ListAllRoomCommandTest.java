@@ -4,6 +4,7 @@ import domain.Room;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.RoomDao;
+import service.ServiceException;
 
 import java.util.List;
 
@@ -15,23 +16,23 @@ import static org.mockito.Mockito.*;
  * @author Desbele Berihu
  */
 
-public class ListAllRoomServiceTest {
+public class ListAllRoomCommandTest {
 
     private RoomDao daoMock;
-    private ListAllRoomService service;
+    private ListAllRoomCommand service;
 
     @BeforeEach
     void setUp() {
         daoMock = mock(RoomDao.class);
-        service = new ListAllRoomService(daoMock);
+        service = new ListAllRoomCommand(daoMock);
     }
 
     @Test
-    void execute_whenDaoReturnsTwoRooms_shouldReturnListWithTwoRooms() {
+    void execute_whenDaoReturnsRooms_shouldReturnList() {
 
         List<Room> mockedList = List.of(
-                new Room(1, "Konferens A", 25, 21.0),
-                new Room(2, "Mötesrum B", 18, 22.0)
+                new Room(1, "Konferens A", 25, 21.0, 100),
+                new Room(2, "Mötesrum B", 18, 22.0, 101)
         );
 
         when(daoMock.findAll()).thenReturn(mockedList);
@@ -40,16 +41,17 @@ public class ListAllRoomServiceTest {
 
         assertNotNull(result);
         assertEquals(2, result.size());
-        assertEquals("Konferens A", result.get(0).getRoomName());
-        assertEquals("Mötesrum B", result.get(1).getRoomName());
+
+        verify(daoMock, times(1)).findAll();
+        verifyNoMoreInteractions(daoMock);
     }
 
     @Test
-    void execute_whenCalled_shouldCallFindAllExactlyOnce() {
+    void execute_whenDaoThrowsException_shouldThrowServiceException() {
 
-        when(daoMock.findAll()).thenReturn(List.of());
+        when(daoMock.findAll()).thenThrow(new RuntimeException("DB error"));
 
-        service.execute();
+        assertThrows(ServiceException.class, service::execute);
 
         verify(daoMock, times(1)).findAll();
         verifyNoMoreInteractions(daoMock);

@@ -8,29 +8,28 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Dao-klass för Room.
  *
  * @author Desbele Berihu
  */
 public class RoomDao implements Dao<Room> {
 
-    DbConnectionManager dbConnectionManager = null;
-    String tableName = "lab_room";
+    private final DbConnectionManager dbConnectionManager;
+    private final String tableName = "lab_room";
 
     public RoomDao() {
-        dbConnectionManager = DbConnectionManager.getInstance();
+        this(DbConnectionManager.getInstance());
     }
 
-    /**
-     * Hämtar alla rooms från tabellen lab_room.
-     *
-     * @return lista med rum
-     */
+    public RoomDao(DbConnectionManager dbConnectionManager) {
+        this.dbConnectionManager = dbConnectionManager;
+    }
+
     @Override
     public List<Room> findAll() {
-
         List<Room> list = new ArrayList<>();
 
-        String sql = "SELECT id, room_name, area, room_temperature FROM " + tableName;
+        String sql = "SELECT id, room_name, area, room_temperature, reader_id FROM " + tableName;
 
         try {
             ResultSet rs = dbConnectionManager.excecuteQuery(sql);
@@ -40,31 +39,23 @@ public class RoomDao implements Dao<Room> {
                         rs.getInt("id"),
                         rs.getString("room_name").trim(),
                         rs.getInt("area"),
-                        rs.getDouble("room_temperature")
+                        rs.getDouble("room_temperature"),
+                        rs.getInt("reader_id")
                 );
                 list.add(room);
             }
 
-            dbConnectionManager.close();
+            return list;
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
-
-        return list;
     }
 
-    /**
-     * Hämtar ett rum baserat på id.
-     *
-     * @param id rummets id
-     * @return Room eller null om inget hittas
-     *
-     */
     @Override
     public Room getById(int id) {
 
-        String sql = "SELECT id, room_name, area, room_temperature FROM "
+        String sql = "SELECT id, room_name, area, room_temperature, reader_id FROM "
                 + tableName + " WHERE id = ?";
 
         try {
@@ -74,33 +65,22 @@ public class RoomDao implements Dao<Room> {
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                Room room = new Room(
+                return new Room(
                         rs.getInt("id"),
                         rs.getString("room_name").trim(),
                         rs.getInt("area"),
-                        rs.getDouble("room_temperature")
+                        rs.getDouble("room_temperature"),
+                        rs.getInt("reader_id")
                 );
-                dbConnectionManager.close();
-                return room;
             }
 
-            dbConnectionManager.close();
+            return null;
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
-
-        return null;
     }
 
-    /**
-     * Sparar ett rum i databasen. Om rummet inte har id (0) skapas en ny rad.
-     * Om rummet har id uppdateras befintlig rad.
-     *
-     * @param room Room-objektet som ska sparas
-     * @return Room
-     *
-     */
     @Override
     public Room save(Room room) {
         if (room.getId() == 0) {
@@ -110,12 +90,10 @@ public class RoomDao implements Dao<Room> {
         }
     }
 
-    /**
-     * Lägger in ett nytt rum i databasen (INSERT).
-     */
     private Room insert(Room room) {
 
-        String sql = "INSERT INTO " + tableName + " (room_name, area, room_temperature) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO " + tableName
+                + " (room_name, area, room_temperature, reader_id) VALUES (?, ?, ?, ?)";
 
         try {
             PreparedStatement ps = dbConnectionManager.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
@@ -123,6 +101,7 @@ public class RoomDao implements Dao<Room> {
             ps.setString(1, room.getRoomName());
             ps.setInt(2, room.getArea());
             ps.setDouble(3, room.getRoomTemperature());
+            ps.setInt(4, room.getReaderId());
 
             ps.executeUpdate();
 
@@ -132,61 +111,46 @@ public class RoomDao implements Dao<Room> {
                         keys.getInt(1),
                         room.getRoomName(),
                         room.getArea(),
-                        room.getRoomTemperature()
+                        room.getRoomTemperature(),
+                        room.getReaderId()
                 );
             }
 
-            dbConnectionManager.close();
             return room;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
+            throw new RuntimeException(e);
         }
     }
 
-    /**
-     * Uppdaterar ett befintligt rum (UPDATE).
-     */
     private Room update(Room room) {
 
-        String sql = "UPDATE " + tableName + " SET room_name = ?, area = ?, room_temperature = ? WHERE id = ?";
+        String sql = "UPDATE " + tableName
+                + " SET room_name = ?, area = ?, room_temperature = ?, reader_id = ? WHERE id = ?";
 
         try {
-            PreparedStatement ps
-                    = dbConnectionManager.prepareStatement(sql);
+            PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
 
             ps.setString(1, room.getRoomName());
             ps.setInt(2, room.getArea());
             ps.setDouble(3, room.getRoomTemperature());
-            ps.setInt(4, room.getId());
+            ps.setInt(4, room.getReaderId());
+            ps.setInt(5, room.getId());
 
-            int raderpåverkade = ps.executeUpdate();
-            if (raderpåverkade < 1) {
-                throw new IllegalArgumentException("Det hände inget");
+            int rowsAffected = ps.executeUpdate();
+            if (rowsAffected < 1) {
+                throw new IllegalArgumentException("Inget room med id " + room.getId() + " kunde uppdateras");
             }
-            dbConnectionManager.close();
+
             return room;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
+            throw new RuntimeException(e);
         }
     }
 
-    /**
-     * Tar bort ett rum baserat på id.
-     *
-     * Metoden hämtar först rummet från databasen. Om inget rum finns med det
-     * angivna id:t returneras null. Om rummet finns tas det bort ur databasen
-     * och det borttagna rummet returneras.
-     *
-     * @param id id för det rum som ska tas bort
-     * @return det borttagna rummet, eller null om inget rum hittades
-     */
     @Override
     public Room delete(int id) {
-
         Room toDelete = getById(id);
         if (toDelete == null) {
             return null;
@@ -199,12 +163,41 @@ public class RoomDao implements Dao<Room> {
             ps.setInt(1, id);
             ps.executeUpdate();
 
-            dbConnectionManager.close();
             return toDelete;
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
-        } 
+        }
     }
 
+    /**
+     * Hämta room baserat på readerId (används när man "blippar" i CreateNewCleaningCommand).
+     */
+    public Room getByReaderId(int readerId) {
+
+        String sql = "SELECT id, room_name, area, room_temperature, reader_id FROM "
+                + tableName + " WHERE reader_id = ?";
+
+        try {
+            PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
+            ps.setInt(1, readerId);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return new Room(
+                        rs.getInt("id"),
+                        rs.getString("room_name").trim(),
+                        rs.getInt("area"),
+                        rs.getDouble("room_temperature"),
+                        rs.getInt("reader_id")
+                );
+            }
+
+            return null;
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

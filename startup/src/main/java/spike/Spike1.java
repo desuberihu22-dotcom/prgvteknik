@@ -1,5 +1,6 @@
 package spike;
 
+import db.DbConnectionManager;
 import domain.Employee;
 import domain.Room;
 import repository.EmployeeDao;
@@ -17,7 +18,16 @@ public class Spike1 {
     private final RoomDao roomDao = new RoomDao();
 
     public static void main(String[] args) {
-        new Spike1().run();
+
+        DbConnectionManager db = DbConnectionManager.getInstance();
+        db.open();
+
+        try {
+            new Spike1().run();
+        } finally {
+
+            db.close();
+        }
     }
 
     private void run() {
@@ -33,7 +43,7 @@ public class Spike1 {
 
     private void testEmployeeCrud() {
 
-        Employee e = new Employee("Test", "Person", 1995);
+        Employee e = new Employee("Test", "Person", 1995, 123);
 
         System.out.println("Skapar employee...");
         Employee created = employeeDao.save(e);
@@ -72,7 +82,7 @@ public class Spike1 {
 
     private void testRoomCrud() {
 
-        Room r = new Room("TestRum", 18, 23);
+        Room r = new Room("TestRum", 18, 23.0, 44);
 
         System.out.println("Skapar room...");
         Room created = roomDao.save(r);
