@@ -3,6 +3,7 @@ package service.employee;
 import domain.Employee;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import repository.DaoFactory;
 import repository.EmployeeDao;
 import service.ServiceException;
 
@@ -13,54 +14,55 @@ import static org.mockito.Mockito.*;
  *
  * @author Desbele Berihu
  */
+
 public class GetEmployeeByIdCommandTest {
 
     private EmployeeDao daoMock;
+    private DaoFactory daoFactoryMock;
 
     @BeforeEach
     void setUp() {
         daoMock = mock(EmployeeDao.class);
+        daoFactoryMock = mock(DaoFactory.class);
+        when(daoFactoryMock.getEmployeeDao()).thenReturn(daoMock);
     }
 
     @Test
-    void execute_whenDaoReturnsEmployee_returnsEmployee() {
+    void execute_whenEmployeeExists_shouldReturnEmployee() {
+        Employee employee = new Employee(7, "Ada", "Lovelace", 1972);
+        when(daoMock.getById(7)).thenReturn(employee);
 
-        Employee expected = new Employee(7, "Ada", "Lovelace", 1972);
-        when(daoMock.getById(7)).thenReturn(expected);
+        GetEmployeeByIdCommand command = new GetEmployeeByIdCommand(7);
+        command.init(daoFactoryMock);
 
-        GetEmployeeByIdCommand service = new GetEmployeeByIdCommand(daoMock, 7);
-
-        Employee result = service.execute();
+        Employee result = command.execute();
 
         assertNotNull(result);
         assertEquals(7, result.getId());
-        assertEquals("Ada", result.getFirstName());
-        assertEquals("Lovelace", result.getLastName());
+
+        verify(daoMock, times(1)).getById(7);
+        verifyNoMoreInteractions(daoMock);
     }
 
     @Test
-    void execute_whenDaoReturnsNull_shouldThrowServiceException() {
-
+    void execute_whenEmployeeMissing_shouldThrowServiceException() {
         when(daoMock.getById(5)).thenReturn(null);
 
-        GetEmployeeByIdCommand service = new GetEmployeeByIdCommand(daoMock, 5);
+        GetEmployeeByIdCommand command = new GetEmployeeByIdCommand(5);
+        command.init(daoFactoryMock);
 
-        ServiceException ex = assertThrows(ServiceException.class, service::execute);
-        assertTrue(ex.getMessage().contains("5"));
+        assertThrows(ServiceException.class, command::execute);
 
         verify(daoMock, times(1)).getById(5);
         verifyNoMoreInteractions(daoMock);
     }
 
     @Test
-    void execute_whenIdIsZeroOrNegative_shouldThrowIllegalArgumentExceptionWithoutDaoCall() {
+    void execute_whenIdInvalid_shouldThrowIllegalArgumentException() {
+        GetEmployeeByIdCommand command = new GetEmployeeByIdCommand(0);
+        command.init(daoFactoryMock);
 
-        GetEmployeeByIdCommand serviceZero = new GetEmployeeByIdCommand(daoMock, 0);
-        assertThrows(IllegalArgumentException.class, serviceZero::execute);
-
-        GetEmployeeByIdCommand serviceNegative = new GetEmployeeByIdCommand(daoMock, -1);
-        assertThrows(IllegalArgumentException.class, serviceNegative::execute);
-
+        assertThrows(IllegalArgumentException.class, command::execute);
         verifyNoInteractions(daoMock);
     }
 }

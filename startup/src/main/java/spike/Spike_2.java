@@ -3,53 +3,36 @@ package spike;
 import domain.Employee;
 import domain.Room;
 import java.util.List;
-
-import service.ServiceException;
+import service.CommandRunner;
 import service.employee.GetEmployeeByIdCommand;
 import service.employee.ListAllEmployeeCommand;
 import service.room.GetRoomByIdCommand;
 import service.room.ListAllRoomCommand;
 
 /**
- * Enkel demo/spike som använder Command-klasserna för att hämta och skriva ut
- * Employees och Rooms.
  *
  * @author Desbele Berihu
  */
+
 public class Spike_2 {
 
     public static void main(String[] args) {
+        CommandRunner runner = new CommandRunner();
 
-        try {
+        List<Employee> employees = runner.execute(new ListAllEmployeeCommand());
+        System.out.println("Alla employees:");
+        employees.forEach(System.out::println);
 
-            ListAllEmployeeCommand listAllEmployeeCommand = new ListAllEmployeeCommand();
-            List<Employee> employees = listAllEmployeeCommand.execute();
+        Employee employee = runner.execute(new GetEmployeeByIdCommand(2));
+        System.out.println("Employee med id 2:");
+        System.out.println(employee);
 
-            for (Employee e : employees) {
-                System.out.println(e);
-            }
+        List<Room> rooms = runner.execute(new ListAllRoomCommand());
+        System.out.println("Alla rooms:");
+        rooms.forEach(System.out::println);
 
-            GetEmployeeByIdCommand getEmployeeByIdCommand = new GetEmployeeByIdCommand(2);
-            Employee employee = getEmployeeByIdCommand.execute();
-            System.out.println(employee);
-
-            ListAllRoomCommand listAllRoomCommand = new ListAllRoomCommand();
-            List<Room> rooms = listAllRoomCommand.execute();
-
-            for (Room r : rooms) {
-                System.out.println(r);
-            }
-
-            GetRoomByIdCommand getRoomByIdCommand = new GetRoomByIdCommand(1);
-            Room room = getRoomByIdCommand.execute();
-            System.out.println(room);
-
-        } catch (ServiceException e) {
-
-            System.out.println("Service-fel: " + e.getMessage());
-        } catch (IllegalArgumentException e) {
-
-            System.out.println("Ogiltig indata: " + e.getMessage());
-        }
+        Room room = runner.execute(new GetRoomByIdCommand(2));
+        System.out.println("Room med id 2:");
+        System.out.println(room);
     }
 }

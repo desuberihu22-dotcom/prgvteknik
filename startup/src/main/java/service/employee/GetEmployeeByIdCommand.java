@@ -1,50 +1,40 @@
 package service.employee;
 
-import db.DbConnectionManager;
 import domain.Employee;
-import repository.EmployeeDao;
-import service.Command;
+import service.BaseCommand;
 import service.ServiceException;
 
 /**
  *
  * @author Desbele Berihu
- *
  */
-public class GetEmployeeByIdCommand implements Command<Employee> {
 
-    private final EmployeeDao dao;
+public class GetEmployeeByIdCommand extends BaseCommand<Employee> {
+
     private final int id;
 
     public GetEmployeeByIdCommand(int id) {
-        this(new EmployeeDao(), id);
-    }
-
-    public GetEmployeeByIdCommand(EmployeeDao dao, int id) {
-        this.dao = dao;
         this.id = id;
     }
 
     @Override
     public Employee execute() {
-
         if (id <= 0) {
             throw new IllegalArgumentException("Id måste vara > 0");
         }
 
-        DbConnectionManager db = DbConnectionManager.getInstance();
-        db.open();
         try {
-            Employee e = dao.getById(id);
+            Employee employee = daoFactory.getEmployeeDao().getById(id);
 
-            if (e == null) {
+            if (employee == null) {
                 throw new ServiceException("Ingen employee med id " + id);
             }
-            return e;
+
+            return employee;
+        } catch (ServiceException e) {
+            throw e;
         } catch (RuntimeException e) {
-            throw new ServiceException("Fel vid hämtning av employee: " + e.getMessage());
-        } finally {
-            db.close();
+            throw new ServiceException("Fel vid hämtning av employee: " + e.getMessage(), e);
         }
     }
 }

@@ -3,6 +3,7 @@ package service.employee;
 import domain.Employee;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import repository.DaoFactory;
 import repository.EmployeeDao;
 import service.ServiceException;
 
@@ -15,20 +16,25 @@ import static org.mockito.Mockito.*;
  *
  * @author Desbele Berihu
  */
+
 public class ListAllEmployeeCommandTest {
 
     private EmployeeDao daoMock;
+    private DaoFactory daoFactoryMock;
     private ListAllEmployeeCommand service;
 
     @BeforeEach
     void setUp() {
         daoMock = mock(EmployeeDao.class);
-        service = new ListAllEmployeeCommand(daoMock);
+        daoFactoryMock = mock(DaoFactory.class);
+        when(daoFactoryMock.getEmployeeDao()).thenReturn(daoMock);
+
+        service = new ListAllEmployeeCommand();
+        service.init(daoFactoryMock);
     }
 
     @Test
     void execute_whenDaoReturnsTwoEmployees_shouldReturnListWithTwoEmployees() {
-
         List<Employee> mockedList = List.of(
                 new Employee(1, "Kalle", "Karlsson", 2001),
                 new Employee(3, "Sofia", "Andersson", 1989)
@@ -49,10 +55,9 @@ public class ListAllEmployeeCommandTest {
 
     @Test
     void execute_whenDaoThrowsRuntimeException_shouldThrowServiceException() {
-
         when(daoMock.findAll()).thenThrow(new RuntimeException("DB-fel"));
 
-        ServiceException ex = assertThrows(ServiceException.class, service::execute);
+        ServiceException ex = assertThrows(ServiceException.class, () -> service.execute());
         assertTrue(ex.getMessage().contains("DB-fel"));
 
         verify(daoMock, times(1)).findAll();

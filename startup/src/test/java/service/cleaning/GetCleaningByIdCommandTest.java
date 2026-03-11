@@ -4,6 +4,7 @@ import domain.Cleaning;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.CleaningDao;
+import repository.DaoFactory;
 import service.ServiceException;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,10 +17,13 @@ import static org.mockito.Mockito.*;
 public class GetCleaningByIdCommandTest {
 
     private CleaningDao daoMock;
+    private DaoFactory daoFactoryMock;
 
     @BeforeEach
     void setUp() {
         daoMock = mock(CleaningDao.class);
+        daoFactoryMock = mock(DaoFactory.class);
+        when(daoFactoryMock.getCleaningDao()).thenReturn(daoMock);
     }
 
     @Test
@@ -29,7 +33,8 @@ public class GetCleaningByIdCommandTest {
         Cleaning expected = mock(Cleaning.class);
         when(daoMock.getById(id)).thenReturn(expected);
 
-        GetCleaningByIdCommand command = new GetCleaningByIdCommand(daoMock, id);
+        GetCleaningByIdCommand command = new GetCleaningByIdCommand(id);
+        command.init(daoFactoryMock);
 
         Cleaning result = command.execute();
 
@@ -42,7 +47,8 @@ public class GetCleaningByIdCommandTest {
 
     @Test
     void execute_whenIdIsInvalid_shouldThrowIllegalArgumentException() {
-        GetCleaningByIdCommand command = new GetCleaningByIdCommand(daoMock, 0);
+        GetCleaningByIdCommand command = new GetCleaningByIdCommand(0);
+        command.init(daoFactoryMock);
 
         assertThrows(IllegalArgumentException.class, command::execute);
 
@@ -55,7 +61,8 @@ public class GetCleaningByIdCommandTest {
 
         when(daoMock.getById(id)).thenReturn(null);
 
-        GetCleaningByIdCommand command = new GetCleaningByIdCommand(daoMock, id);
+        GetCleaningByIdCommand command = new GetCleaningByIdCommand(id);
+        command.init(daoFactoryMock);
 
         assertThrows(ServiceException.class, command::execute);
 

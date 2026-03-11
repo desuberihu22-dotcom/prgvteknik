@@ -3,6 +3,7 @@ package service.room;
 import domain.Room;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import repository.DaoFactory;
 import repository.RoomDao;
 import service.ServiceException;
 
@@ -15,21 +16,24 @@ import static org.mockito.Mockito.*;
  *
  * @author Desbele Berihu
  */
-
 public class ListAllRoomCommandTest {
 
     private RoomDao daoMock;
-    private ListAllRoomCommand service;
+    private DaoFactory daoFactoryMock;
+    private ListAllRoomCommand command;
 
     @BeforeEach
     void setUp() {
         daoMock = mock(RoomDao.class);
-        service = new ListAllRoomCommand(daoMock);
+        daoFactoryMock = mock(DaoFactory.class);
+        when(daoFactoryMock.getRoomDao()).thenReturn(daoMock);
+
+        command = new ListAllRoomCommand();
+        command.init(daoFactoryMock);
     }
 
     @Test
     void execute_whenDaoReturnsRooms_shouldReturnList() {
-
         List<Room> mockedList = List.of(
                 new Room(1, "Konferens A", 25, 21.0, 100),
                 new Room(2, "Mötesrum B", 18, 22.0, 101)
@@ -37,7 +41,7 @@ public class ListAllRoomCommandTest {
 
         when(daoMock.findAll()).thenReturn(mockedList);
 
-        List<Room> result = service.execute();
+        List<Room> result = command.execute();
 
         assertNotNull(result);
         assertEquals(2, result.size());
@@ -48,10 +52,9 @@ public class ListAllRoomCommandTest {
 
     @Test
     void execute_whenDaoThrowsException_shouldThrowServiceException() {
-
         when(daoMock.findAll()).thenThrow(new RuntimeException("DB error"));
 
-        assertThrows(ServiceException.class, service::execute);
+        assertThrows(ServiceException.class, command::execute);
 
         verify(daoMock, times(1)).findAll();
         verifyNoMoreInteractions(daoMock);

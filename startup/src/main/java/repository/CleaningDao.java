@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * här vi behöver ska DaoException.
  * Dao-klass för Cleaning.
  *
  * Hanterar CRUD mot tabellen lab_cleaning. Anslutning öppnas/stängs i

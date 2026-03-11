@@ -3,9 +3,10 @@ package service;
 /**
  *
  * @author Desbele Berihu
+ * @param <T>
  */
+
 public interface Command<T> {
 
-    public T execute();
-
+    T execute();
 }

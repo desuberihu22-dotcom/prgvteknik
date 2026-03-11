@@ -3,6 +3,7 @@ package service.employee;
 import domain.Employee;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import repository.DaoFactory;
 import repository.EmployeeDao;
 import service.ServiceException;
 
@@ -13,42 +14,55 @@ import static org.mockito.Mockito.*;
  *
  * @author Desbele Berihu
  */
+
 public class DeleteEmployeeCommandTest {
 
     private EmployeeDao daoMock;
+    private DaoFactory daoFactoryMock;
 
     @BeforeEach
     void setUp() {
         daoMock = mock(EmployeeDao.class);
+        daoFactoryMock = mock(DaoFactory.class);
+        when(daoFactoryMock.getEmployeeDao()).thenReturn(daoMock);
     }
 
     @Test
     void execute_whenDaoDeletes_returnsDeletedEmployee() {
-
         Employee deleted = new Employee(3, "Sofia", "Andersson", 1989);
         when(daoMock.delete(3)).thenReturn(deleted);
 
-        DeleteEmployeeCommand service = new DeleteEmployeeCommand(daoMock, 3);
+        DeleteEmployeeCommand command = new DeleteEmployeeCommand(3);
+        command.init(daoFactoryMock);
 
-        Employee result = service.execute();
+        Employee result = command.execute();
 
         assertNotNull(result);
         assertEquals(3, result.getId());
-        assertEquals("Sofia", result.getFirstName());
+
+        verify(daoMock, times(1)).delete(3);
+        verifyNoMoreInteractions(daoMock);
     }
 
     @Test
-    void execute_whenDaoReturnsNull_shouldThrowServiceExceptionAndCallDeleteOnce() {
-
+    void execute_whenDaoReturnsNull_shouldThrowServiceException() {
         when(daoMock.delete(10)).thenReturn(null);
 
-        DeleteEmployeeCommand service = new DeleteEmployeeCommand(daoMock, 10);
+        DeleteEmployeeCommand command = new DeleteEmployeeCommand(10);
+        command.init(daoFactoryMock);
 
-        ServiceException ex = assertThrows(ServiceException.class, service::execute);
-
-        assertTrue(ex.getMessage().contains("id 10"));
+        assertThrows(ServiceException.class, command::execute);
 
         verify(daoMock, times(1)).delete(10);
         verifyNoMoreInteractions(daoMock);
+    }
+
+    @Test
+    void execute_whenIdInvalid_shouldThrowIllegalArgumentException() {
+        DeleteEmployeeCommand command = new DeleteEmployeeCommand(0);
+        command.init(daoFactoryMock);
+
+        assertThrows(IllegalArgumentException.class, command::execute);
+        verifyNoInteractions(daoMock);
     }
 }

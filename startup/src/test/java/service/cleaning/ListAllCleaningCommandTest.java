@@ -4,6 +4,7 @@ import domain.Cleaning;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.CleaningDao;
+import repository.DaoFactory;
 import service.ServiceException;
 
 import java.util.List;
@@ -18,10 +19,18 @@ import static org.mockito.Mockito.*;
 public class ListAllCleaningCommandTest {
 
     private CleaningDao daoMock;
+    private DaoFactory daoFactoryMock;
+    private ListAllCleaningCommand command;
 
     @BeforeEach
     void setUp() {
         daoMock = mock(CleaningDao.class);
+        daoFactoryMock = mock(DaoFactory.class);
+
+        when(daoFactoryMock.getCleaningDao()).thenReturn(daoMock);
+
+        command = new ListAllCleaningCommand();
+        command.init(daoFactoryMock);
     }
 
     @Test
@@ -31,8 +40,6 @@ public class ListAllCleaningCommandTest {
         List<Cleaning> expected = List.of(c1, c2);
 
         when(daoMock.findAll()).thenReturn(expected);
-
-        ListAllCleaningCommand command = new ListAllCleaningCommand(daoMock);
 
         List<Cleaning> result = command.execute();
 
@@ -47,8 +54,6 @@ public class ListAllCleaningCommandTest {
     @Test
     void execute_whenDaoThrowsRuntimeException_shouldWrapInServiceException() {
         when(daoMock.findAll()).thenThrow(new RuntimeException("DB-fel"));
-
-        ListAllCleaningCommand command = new ListAllCleaningCommand(daoMock);
 
         assertThrows(ServiceException.class, command::execute);
 

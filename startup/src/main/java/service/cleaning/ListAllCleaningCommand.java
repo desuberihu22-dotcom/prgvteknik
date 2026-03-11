@@ -1,43 +1,23 @@
 package service.cleaning;
 
-import db.DbConnectionManager;
 import domain.Cleaning;
 import java.util.List;
-import repository.CleaningDao;
-import service.Command;
+import service.BaseCommand;
 import service.ServiceException;
 
 /**
  *
  * @author Desbele Berihu
  */
-public class ListAllCleaningCommand implements Command<List<Cleaning>> {
 
-    private final CleaningDao cleaningDao;
-
-    public ListAllCleaningCommand() {
-        this(new CleaningDao());
-    }
-
-    public ListAllCleaningCommand(CleaningDao cleaningDao) {
-        this.cleaningDao = cleaningDao;
-    }
+public class ListAllCleaningCommand extends BaseCommand<List<Cleaning>> {
 
     @Override
     public List<Cleaning> execute() {
-
-        DbConnectionManager db = DbConnectionManager.getInstance();
-        db.open();
-
         try {
-            List<Cleaning> cleanings = cleaningDao.findAll();
-
-            return cleanings;
-
+            return daoFactory.getCleaningDao().findAll();
         } catch (RuntimeException e) {
-            throw new ServiceException("Kunde inte hämta alla cleanings: " + e.getMessage());
-        } finally {
-            db.close();
+            throw new ServiceException("Kunde inte lista cleanings: " + e.getMessage());
         }
     }
 }

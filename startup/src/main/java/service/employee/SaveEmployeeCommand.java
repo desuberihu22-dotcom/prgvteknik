@@ -1,27 +1,19 @@
 package service.employee;
 
-import db.DbConnectionManager;
 import domain.Employee;
-import repository.EmployeeDao;
-import service.Command;
+import service.BaseCommand;
 import service.ServiceException;
 
 /**
- * vi ska öppna deta bassen och stänga
  *
  * @author Desbele Berihu
  */
-public class SaveEmployeeCommand implements Command<Employee> {
 
-    private final EmployeeDao dao;
+public class SaveEmployeeCommand extends BaseCommand<Employee> {
+
     private final Employee employee;
 
     public SaveEmployeeCommand(Employee employee) {
-        this(new EmployeeDao(), employee);
-    }
-
-    public SaveEmployeeCommand(EmployeeDao dao, Employee employee) {
-        this.dao = dao;
         this.employee = employee;
     }
 
@@ -31,14 +23,10 @@ public class SaveEmployeeCommand implements Command<Employee> {
             throw new IllegalArgumentException("Employee får inte vara null");
         }
 
-        DbConnectionManager db = DbConnectionManager.getInstance();
-        db.open();
         try {
-            return dao.save(employee);
+            return daoFactory.getEmployeeDao().save(employee);
         } catch (RuntimeException e) {
-            throw new ServiceException("Kunde inte spara employee: " + e.getMessage());
-        } finally {
-            db.close();
+            throw new ServiceException("Kunde inte spara employee: " + e.getMessage(), e);
         }
     }
 }

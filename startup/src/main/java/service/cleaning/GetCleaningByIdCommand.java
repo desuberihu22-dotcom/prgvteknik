@@ -1,26 +1,18 @@
 package service.cleaning;
 
-import db.DbConnectionManager;
 import domain.Cleaning;
-import repository.CleaningDao;
-import service.Command;
+import service.BaseCommand;
 import service.ServiceException;
 
 /**
  *
  * @author Desbele Berihu
  */
-public class GetCleaningByIdCommand implements Command<Cleaning> {
+public class GetCleaningByIdCommand extends BaseCommand<Cleaning> {
 
-    private final CleaningDao cleaningDao;
     private final int cleaningId;
 
     public GetCleaningByIdCommand(int cleaningId) {
-        this(new CleaningDao(), cleaningId);
-    }
-
-    public GetCleaningByIdCommand(CleaningDao cleaningDao, int cleaningId) {
-        this.cleaningDao = cleaningDao;
         this.cleaningId = cleaningId;
     }
 
@@ -31,11 +23,8 @@ public class GetCleaningByIdCommand implements Command<Cleaning> {
             throw new IllegalArgumentException("Cleaningid måste vara större än 0");
         }
 
-        DbConnectionManager db = DbConnectionManager.getInstance();
-        db.open();
-
         try {
-            Cleaning cleaning = cleaningDao.getById(cleaningId);
+            Cleaning cleaning = daoFactory.getCleaningDao().getById(cleaningId);
 
             if (cleaning == null) {
                 throw new ServiceException("Ingen cleaning med id " + cleaningId + " hittades");
@@ -46,8 +35,6 @@ public class GetCleaningByIdCommand implements Command<Cleaning> {
             throw new ServiceException(
                     "Fel vid hämtning av cleaning med id " + cleaningId + ": " + e.getMessage()
             );
-        } finally {
-            db.close();
         }
     }
 }

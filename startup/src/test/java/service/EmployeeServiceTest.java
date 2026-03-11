@@ -17,9 +17,7 @@ import repository.EmployeeDao;
  */
 public class EmployeeServiceTest {
 
-    /**
-     * Test of findAll method, of class EmployeeService.
-     */
+   
     @Test
     public void testFindAllEmployee() {
         System.out.println("findAllEmployee");

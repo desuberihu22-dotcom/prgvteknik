@@ -1,22 +1,19 @@
 package service.employee;
 
-import db.DbConnectionManager;
 import domain.Employee;
-import repository.EmployeeDao;
-import service.Command;
+import service.BaseCommand;
 import service.ServiceException;
 
-public class DeleteEmployeeCommand implements Command<Employee> {
+/**
+ *
+ * @author Desbele Berihu
+ */
 
-    private final EmployeeDao employeeDao;
+public class DeleteEmployeeCommand extends BaseCommand<Employee> {
+
     private final int id;
 
     public DeleteEmployeeCommand(int id) {
-        this(new EmployeeDao(), id);
-    }
-
-    public DeleteEmployeeCommand(EmployeeDao employeeDao, int id) {
-        this.employeeDao = employeeDao;
         this.id = id;
     }
 
@@ -27,12 +24,9 @@ public class DeleteEmployeeCommand implements Command<Employee> {
             throw new IllegalArgumentException("Id måste vara större än 0");
         }
 
-        DbConnectionManager db = DbConnectionManager.getInstance();
-        db.open();
-
         try {
 
-            Employee deleted = employeeDao.delete(id);
+            Employee deleted = daoFactory.getEmployeeDao().delete(id);
 
             if (deleted == null) {
                 throw new ServiceException("Ingen employee med id " + id + " kunde tas bort");
@@ -45,10 +39,6 @@ public class DeleteEmployeeCommand implements Command<Employee> {
             throw new ServiceException(
                     "Kunde inte ta bort employee med id " + id + ": " + e.getMessage()
             );
-
-        } finally {
-
-            db.close();
         }
     }
 }
