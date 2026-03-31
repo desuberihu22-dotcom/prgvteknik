@@ -2,167 +2,122 @@ package repository;
 
 import db.DbConnectionManager;
 import domain.Cleaning;
-
-import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
 
 /**
- * här vi behöver ska DaoException.
- * Dao-klass för Cleaning.
+ * Denna klass hanterar databasen för Cleaning.
  *
- * Hanterar CRUD mot tabellen lab_cleaning. Anslutning öppnas/stängs i
- * service/command-lagret, inte här.
+ * Här finns SQL för att hämta, spara, uppdatera och ta bort cleaning-objekt.
  *
  * @author Desbele Berihu
  */
-public class CleaningDao implements Dao<Cleaning> {
+public class CleaningDao extends BaseDao<Cleaning> {
 
-    private final DbConnectionManager db = DbConnectionManager.getInstance();
     private final String tableName = "lab_cleaning";
 
-    @Override
-    public Cleaning getById(int id) {
-        String sql = "SELECT id, employee_id, room_id, cleaning_time FROM "
-                + tableName + " WHERE id = ?";
+    public CleaningDao() {
+        super();
+    }
 
-        try {
-            PreparedStatement ps = db.prepareStatement(sql);
-            ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return new Cleaning(
-                        rs.getInt("id"),
-                        rs.getInt("employee_id"),
-                        rs.getInt("room_id"),
-                        rs.getTimestamp("cleaning_time").toLocalDateTime()
-                );
-            }
-            return null;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    public CleaningDao(DbConnectionManager dbConnectionManager) {
+        super(dbConnectionManager);
     }
 
     @Override
-    public List<Cleaning> findAll() {
-        List<Cleaning> list = new ArrayList<>();
-
-        String sql = "SELECT id, employee_id, room_id, cleaning_time FROM " + tableName;
-
-        try {
-            PreparedStatement ps = db.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                Cleaning c = new Cleaning(
-                        rs.getInt("id"),
-                        rs.getInt("employee_id"),
-                        rs.getInt("room_id"),
-                        rs.getTimestamp("cleaning_time").toLocalDateTime()
-                );
-                list.add(c);
-            }
-
-            return list;
-
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    protected String getFindAllSql() {
+        return "SELECT id, employee_id, room_id, cleaning_time FROM " + tableName;
     }
 
     @Override
-    public Cleaning save(Cleaning cleaning) {
-        if (cleaning.getId() == 0) {
-            return insert(cleaning);
-        } else {
-            return update(cleaning);
-        }
+    protected String getSelectByIdSql() {
+        return "SELECT id, employee_id, room_id, cleaning_time FROM " + tableName + " WHERE id = ?";
     }
 
-    private Cleaning insert(Cleaning cleaning) {
-
-        String sql = "INSERT INTO " + tableName
-                + " (employee_id, room_id, cleaning_time) VALUES (?, ?, ?)";
-
-        try {
-            PreparedStatement ps = db.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-
-            ps.setInt(1, cleaning.getEmployeeId());
-            ps.setInt(2, cleaning.getRoomId());
-            ps.setTimestamp(3, Timestamp.valueOf(cleaning.getCleaningTime()));
-
-            ps.executeUpdate();
-
-            ResultSet keys = ps.getGeneratedKeys();
-            if (keys.next()) {
-                int generatedId = keys.getInt(1);
-                return new Cleaning(
-                        generatedId,
-                        cleaning.getEmployeeId(),
-                        cleaning.getRoomId(),
-                        cleaning.getCleaningTime()
-                );
-            }
-
-            return cleaning;
-
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private Cleaning update(Cleaning cleaning) {
-
-        String sql = "UPDATE " + tableName
-                + " SET employee_id = ?, room_id = ?, cleaning_time = ? WHERE id = ?";
-
-        try {
-            PreparedStatement ps = db.prepareStatement(sql);
-
-            ps.setInt(1, cleaning.getEmployeeId());
-            ps.setInt(2, cleaning.getRoomId());
-            ps.setTimestamp(3, Timestamp.valueOf(cleaning.getCleaningTime()));
-            ps.setInt(4, cleaning.getId());
-
-            int rows = ps.executeUpdate();
-            if (rows < 1) {
-
-                throw new IllegalArgumentException(
-                        "Ingen cleaning med id " + cleaning.getId() + " kunde uppdateras");
-            }
-
-            return cleaning;
-
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    /**
-     * Tar bort en cleaning-rad och returnerar det borttagna objektet.
-     * Returnerar null om inget fanns att ta bort.
-     */
     @Override
-    public Cleaning delete(int id) {
+    protected String getInsertSql() {
+        return "INSERT INTO " + tableName + " (employee_id, room_id, cleaning_time) VALUES (?, ?, ?)";
+    }
 
-        Cleaning toDelete = getById(id);
-        if (toDelete == null) {
-            return null;
-        }
+    @Override
+    protected String getUpdateSql() {
+        return "UPDATE " + tableName + " SET employee_id = ?, room_id = ?, cleaning_time = ? WHERE id = ?";
+    }
 
-        String sql = "DELETE FROM " + tableName + " WHERE id = ?";
+    @Override
+    protected String getDeleteSql() {
+        return "DELETE FROM " + tableName + " WHERE id = ?";
+    }
 
-        try {
-            PreparedStatement ps = db.prepareStatement(sql);
-            ps.setInt(1, id);
-            ps.executeUpdate();
+    @Override
+    protected Cleaning mapRow(ResultSet rs) throws SQLException {
+        return new Cleaning(
+                rs.getInt("id"),
+                rs.getInt("employee_id"),
+                rs.getInt("room_id"),
+                rs.getTimestamp("cleaning_time").toLocalDateTime()
+        );
+    }
 
-            return toDelete;
+    @Override
+    protected void setInsertParameters(PreparedStatement ps, Cleaning cleaning) throws SQLException {
+        ps.setInt(1, cleaning.getEmployeeId());
+        ps.setInt(2, cleaning.getRoomId());
+        ps.setTimestamp(3, Timestamp.valueOf(cleaning.getCleaningTime()));
+    }
 
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    @Override
+    protected void setUpdateParameters(PreparedStatement ps, Cleaning cleaning) throws SQLException {
+        ps.setInt(1, cleaning.getEmployeeId());
+        ps.setInt(2, cleaning.getRoomId());
+        ps.setTimestamp(3, Timestamp.valueOf(cleaning.getCleaningTime()));
+        ps.setInt(4, cleaning.getId());
+    }
+
+    @Override
+    protected Cleaning createWithGeneratedId(int id, Cleaning cleaning) {
+        return new Cleaning(
+                id,
+                cleaning.getEmployeeId(),
+                cleaning.getRoomId(),
+                cleaning.getCleaningTime()
+        );
+    }
+
+    @Override
+    protected int getId(Cleaning cleaning) {
+        return cleaning.getId();
+    }
+
+    @Override
+    protected String getFindAllErrorMessage() {
+        return "Kunde inte hämta alla cleanings";
+    }
+
+    @Override
+    protected String getGetByIdErrorMessage(int id) {
+        return "Kunde inte hämta cleaning med id " + id;
+    }
+
+    @Override
+    protected String getInsertErrorMessage() {
+        return "Kunde inte spara cleaning";
+    }
+
+    @Override
+    protected String getUpdateErrorMessage(int id) {
+        return "Kunde inte uppdatera cleaning med id " + id;
+    }
+
+    @Override
+    protected String getDeleteErrorMessage(int id) {
+        return "Kunde inte ta bort cleaning med id " + id;
+    }
+
+    @Override
+    protected String getUpdateFailMessage(int id) {
+        return "Ingen cleaning med id " + id + " kunde uppdateras";
     }
 }

@@ -1,6 +1,7 @@
 package service.employee;
 
 import domain.Employee;
+import repository.DaoException;
 import service.BaseCommand;
 import service.ServiceException;
 
@@ -8,7 +9,6 @@ import service.ServiceException;
  *
  * @author Desbele Berihu
  */
-
 public class SaveEmployeeCommand extends BaseCommand<Employee> {
 
     private final Employee employee;
@@ -25,8 +25,9 @@ public class SaveEmployeeCommand extends BaseCommand<Employee> {
 
         try {
             return daoFactory.getEmployeeDao().save(employee);
-        } catch (RuntimeException e) {
-            throw new ServiceException("Kunde inte spara employee: " + e.getMessage(), e);
+
+        } catch (DaoException e) {
+            throw new ServiceException("Kunde inte spara employee", e);
         }
     }
 }

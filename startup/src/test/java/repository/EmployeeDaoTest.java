@@ -9,8 +9,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
@@ -50,7 +53,6 @@ public class EmployeeDaoTest {
         assertEquals(222, result.get(1).getCardId());
 
         verify(dbMock, times(1)).excecuteQuery(sql);
-
     }
 
     @Test
@@ -74,21 +76,20 @@ public class EmployeeDaoTest {
 
         EmployeeDao dao = new EmployeeDao(dbMock);
 
-        Employee result = dao.getById(7);
+        Optional<Employee> result = dao.getById(7);
 
-        assertNotNull(result);
-        assertEquals(7, result.getId());
-        assertEquals("Ada", result.getFirstName());
-        assertEquals("Lovelace", result.getLastName());
-        assertEquals(999, result.getCardId());
+        assertTrue(result.isPresent());
+        assertEquals(7, result.get().getId());
+        assertEquals("Ada", result.get().getFirstName());
+        assertEquals("Lovelace", result.get().getLastName());
+        assertEquals(999, result.get().getCardId());
 
         verify(psMock, times(1)).setInt(1, 7);
         verify(psMock, times(1)).executeQuery();
-
     }
 
     @Test
-    void getById_whenNoRow_returnsNull() throws SQLException {
+    void getById_whenNoRow_returnsEmptyOptional() throws SQLException {
 
         DbConnectionManager dbMock = mock(DbConnectionManager.class);
         PreparedStatement psMock = mock(PreparedStatement.class);
@@ -102,9 +103,9 @@ public class EmployeeDaoTest {
 
         EmployeeDao dao = new EmployeeDao(dbMock);
 
-        Employee result = dao.getById(99);
+        Optional<Employee> result = dao.getById(99);
 
-        assertNull(result);
+        assertTrue(result.isEmpty());
 
         verify(psMock, times(1)).setInt(1, 99);
         verify(psMock, times(1)).executeQuery();
@@ -194,12 +195,12 @@ public class EmployeeDaoTest {
 
         EmployeeDao dao = new EmployeeDao(dbMock);
 
-        Employee deleted = dao.delete(5);
+        Optional<Employee> deleted = dao.delete(5);
 
-        assertNotNull(deleted);
-        assertEquals(5, deleted.getId());
-        assertEquals("Del", deleted.getFirstName());
-        assertEquals(777, deleted.getCardId());
+        assertTrue(deleted.isPresent());
+        assertEquals(5, deleted.get().getId());
+        assertEquals("Del", deleted.get().getFirstName());
+        assertEquals(777, deleted.get().getCardId());
 
         verify(psSelectMock, times(1)).setInt(1, 5);
         verify(psSelectMock, times(1)).executeQuery();

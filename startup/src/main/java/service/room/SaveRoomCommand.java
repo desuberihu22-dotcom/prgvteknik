@@ -1,12 +1,13 @@
 package service.room;
 
 import domain.Room;
+import repository.DaoException;
 import service.BaseCommand;
 import service.ServiceException;
 
 /**
  *
- * @author Desbele Beihu
+ * @author Desbele Berihu
  */
 public class SaveRoomCommand extends BaseCommand<Room> {
 
@@ -24,13 +25,10 @@ public class SaveRoomCommand extends BaseCommand<Room> {
         }
 
         try {
-            Room saved = daoFactory.getRoomDao().save(room);
-            return saved;
+            return daoFactory.getRoomDao().save(room);
 
-        } catch (RuntimeException e) {
-            throw new ServiceException(
-                    "Kunde inte spara room: " + e.getMessage()
-            );
+        } catch (DaoException e) {
+            throw new ServiceException("Kunde inte spara room", e);
         }
     }
 }

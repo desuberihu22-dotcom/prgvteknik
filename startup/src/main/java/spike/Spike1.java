@@ -52,7 +52,7 @@ public class Spike1 {
         int id = created.getId();
 
         System.out.println("Hämtar employee med id " + id);
-        Employee fromDb = employeeDao.getById(id);
+        Employee fromDb = employeeDao.getById(id).get();
         System.out.println("Hämtad: " + fromDb);
 
         System.out.println("Alla employees:");
@@ -67,7 +67,7 @@ public class Spike1 {
         System.out.println("Efter uppdatering: " + updated);
 
         System.out.println("Tar bort employee med id " + id);
-        Employee deleted = employeeDao.delete(id);
+        Employee deleted = employeeDao.delete(id).get();
         System.out.println("Borttagen? " + deleted);
 
         System.out.println("Alla employees:");
@@ -76,7 +76,7 @@ public class Spike1 {
             System.out.println(emp);
         }
 
-        Employee afterDelete = employeeDao.getById(id);
+        Employee afterDelete = employeeDao.getById(id).get();
         System.out.println("Efter delete (borde vara null): " + afterDelete);
     }
 
@@ -91,7 +91,7 @@ public class Spike1 {
         int id = created.getId();
 
         System.out.println("Hämtar room med id " + id);
-        Room fromDb = roomDao.getById(id);
+        Room fromDb = roomDao.getById(id).get();
         System.out.println("Hämtad: " + fromDb);
 
         System.out.println("Alla rooms:");
@@ -106,10 +106,10 @@ public class Spike1 {
         System.out.println("Efter uppdatering: " + updated);
 
         System.out.println("Tar bort room med id " + id);
-        Room deleted = roomDao.delete(id);
+        Room deleted = roomDao.delete(id).get();
         System.out.println("Borttagen? " + deleted);
 
-        Room afterDelete = roomDao.getById(id);
+        Room afterDelete = roomDao.getById(id).get();
         System.out.println("Efter delete (borde vara null): " + afterDelete);
     }
 }

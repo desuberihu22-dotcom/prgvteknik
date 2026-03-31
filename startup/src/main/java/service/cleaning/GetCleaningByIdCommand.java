@@ -1,6 +1,7 @@
 package service.cleaning;
 
 import domain.Cleaning;
+import repository.DaoException;
 import service.BaseCommand;
 import service.ServiceException;
 
@@ -24,16 +25,17 @@ public class GetCleaningByIdCommand extends BaseCommand<Cleaning> {
         }
 
         try {
-            Cleaning cleaning = daoFactory.getCleaningDao().getById(cleaningId);
+            return daoFactory.getCleaningDao()
+                    .getById(cleaningId)
+                    .orElseThrow(()
+                            -> new ServiceException("Ingen cleaning med id " + cleaningId + " hittades"));
 
-            if (cleaning == null) {
-                throw new ServiceException("Ingen cleaning med id " + cleaningId + " hittades");
-            }
-            return cleaning;
+        } catch (ServiceException e) {
+            throw e;
 
-        } catch (RuntimeException e) {
+        } catch (DaoException e) {
             throw new ServiceException(
-                    "Fel vid hämtning av cleaning med id " + cleaningId + ": " + e.getMessage()
+                    "Fel vid hämtning av cleaning med id " + cleaningId, e
             );
         }
     }

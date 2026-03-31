@@ -1,6 +1,7 @@
 package service.employee;
 
 import domain.Employee;
+import repository.DaoException;
 import service.BaseCommand;
 import service.ServiceException;
 
@@ -8,7 +9,6 @@ import service.ServiceException;
  *
  * @author Desbele Berihu
  */
-
 public class GetEmployeeByIdCommand extends BaseCommand<Employee> {
 
     private final int id;
@@ -24,17 +24,16 @@ public class GetEmployeeByIdCommand extends BaseCommand<Employee> {
         }
 
         try {
-            Employee employee = daoFactory.getEmployeeDao().getById(id);
+            return daoFactory.getEmployeeDao()
+                    .getById(id)
+                    .orElseThrow(()
+                            -> new ServiceException("Ingen employee med id " + id));
 
-            if (employee == null) {
-                throw new ServiceException("Ingen employee med id " + id);
-            }
-
-            return employee;
         } catch (ServiceException e) {
             throw e;
-        } catch (RuntimeException e) {
-            throw new ServiceException("Fel vid hämtning av employee: " + e.getMessage(), e);
+
+        } catch (DaoException e) {
+            throw new ServiceException("Fel vid hämtning av employee med id " + id, e);
         }
     }
 }

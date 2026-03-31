@@ -1,6 +1,7 @@
 package service.room;
 
 import domain.Room;
+import repository.DaoException;
 import service.BaseCommand;
 import service.ServiceException;
 
@@ -24,17 +25,16 @@ public class DeleteRoomCommand extends BaseCommand<Room> {
         }
 
         try {
-            Room deleted = daoFactory.getRoomDao().delete(id);
+            return daoFactory.getRoomDao()
+                    .delete(id)
+                    .orElseThrow(()
+                            -> new ServiceException("Inget room med id " + id + " kunde tas bort"));
 
-            if (deleted == null) {
-                throw new ServiceException("Inget room med id " + id + " kunde tas bort");
-            }
+        } catch (ServiceException e) {
+            throw e;
 
-            return deleted;
-
-        } catch (RuntimeException e) {
-            throw new ServiceException(
-                    "Kunde inte ta bort room med id " + id + ": " + e.getMessage());
+        } catch (DaoException e) {
+            throw new ServiceException("Kunde inte ta bort room med id " + id, e);
         }
     }
 }

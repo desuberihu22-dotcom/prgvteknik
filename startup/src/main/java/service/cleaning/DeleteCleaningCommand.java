@@ -1,6 +1,7 @@
 package service.cleaning;
 
 import domain.Cleaning;
+import repository.DaoException;
 import service.BaseCommand;
 import service.ServiceException;
 
@@ -24,17 +25,17 @@ public class DeleteCleaningCommand extends BaseCommand<Cleaning> {
         }
 
         try {
-            Cleaning deleted = daoFactory.getCleaningDao().delete(id);
+            return daoFactory.getCleaningDao()
+                    .delete(id)
+                    .orElseThrow(()
+                            -> new ServiceException("Ingen cleaning med id " + id + " kunde tas bort"));
 
-            if (deleted == null) {
-                throw new ServiceException("Ingen cleaning med id " + id + " kunde tas bort");
-            }
+        } catch (ServiceException e) {
+            throw e;
 
-            return deleted;
-
-        } catch (RuntimeException e) {
+        } catch (DaoException e) {
             throw new ServiceException(
-                    "Kunde inte ta bort cleaning med id " + id + ": " + e.getMessage()
+                    "Kunde inte ta bort cleaning med id " + id, e
             );
         }
     }

@@ -1,13 +1,13 @@
 package service.room;
 
 import domain.Room;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import repository.DaoException;
 import repository.DaoFactory;
 import repository.RoomDao;
 import service.ServiceException;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -51,8 +51,8 @@ public class ListAllRoomCommandTest {
     }
 
     @Test
-    void execute_whenDaoThrowsException_shouldThrowServiceException() {
-        when(daoMock.findAll()).thenThrow(new RuntimeException("DB error"));
+    void execute_whenDaoThrowsDaoException_shouldThrowServiceException() {
+        when(daoMock.findAll()).thenThrow(new DaoException("DB error"));
 
         assertThrows(ServiceException.class, command::execute);
 

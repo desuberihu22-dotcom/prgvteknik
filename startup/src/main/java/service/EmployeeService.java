@@ -5,6 +5,10 @@ import java.util.List;
 import repository.EmployeeDao;
 
 /**
+ * Denna klass används för att hantera Employee-logik.
+ *
+ * Den anropar EmployeeDao för att hämta, spara och ta bort employees från
+ * databasen.
  *
  * @author Desbele Berihu
  */
@@ -25,7 +29,7 @@ public class EmployeeService {
     }
 
     public Employee getById(int id) {
-        return employeeDao.getById(id);
+        return employeeDao.getById(id).get();
     }
 
     public Employee save(Employee employee) {
@@ -33,7 +37,7 @@ public class EmployeeService {
     }
 
     public Employee delete(int id) {
-        return employeeDao.delete(id);
+        return employeeDao.delete(id).get();
     }
 
 }

@@ -2,179 +2,129 @@ package repository;
 
 import db.DbConnectionManager;
 import domain.Room;
-
-import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
 /**
- * Dao-klass för Room.
+ * Denna klass hanterar databasen för Room.
+ *
+ * Här finns metoder för att hämta, spara, uppdatera och ta bort rooms.
  *
  * @author Desbele Berihu
  */
-public class RoomDao implements Dao<Room> {
+public class RoomDao extends BaseDao<Room> {
 
-    private final DbConnectionManager dbConnectionManager;
     private final String tableName = "lab_room";
 
     public RoomDao() {
-        this(DbConnectionManager.getInstance());
+        super();
     }
 
     public RoomDao(DbConnectionManager dbConnectionManager) {
-        this.dbConnectionManager = dbConnectionManager;
+        super(dbConnectionManager);
     }
 
     @Override
-    public List<Room> findAll() {
-        List<Room> list = new ArrayList<>();
-
-        String sql = "SELECT id, room_name, area, room_temperature, reader_id FROM " + tableName;
-
-        try {
-            ResultSet rs = dbConnectionManager.excecuteQuery(sql);
-
-            while (rs.next()) {
-                Room room = new Room(
-                        rs.getInt("id"),
-                        rs.getString("room_name").trim(),
-                        rs.getInt("area"),
-                        rs.getDouble("room_temperature"),
-                        rs.getInt("reader_id")
-                );
-                list.add(room);
-            }
-
-            return list;
-
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    protected String getFindAllSql() {
+        return "SELECT id, room_name, area, room_temperature, reader_id FROM " + tableName;
     }
 
     @Override
-    public Room getById(int id) {
-
-        String sql = "SELECT id, room_name, area, room_temperature, reader_id FROM "
-                + tableName + " WHERE id = ?";
-
-        try {
-            PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
-            ps.setInt(1, id);
-
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return new Room(
-                        rs.getInt("id"),
-                        rs.getString("room_name").trim(),
-                        rs.getInt("area"),
-                        rs.getDouble("room_temperature"),
-                        rs.getInt("reader_id")
-                );
-            }
-
-            return null;
-
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    protected String getSelectByIdSql() {
+        return "SELECT id, room_name, area, room_temperature, reader_id FROM " + tableName + " WHERE id = ?";
     }
 
     @Override
-    public Room save(Room room) {
-        if (room.getId() == 0) {
-            return insert(room);
-        } else {
-            return update(room);
-        }
-    }
-
-    private Room insert(Room room) {
-
-        String sql = "INSERT INTO " + tableName
-                + " (room_name, area, room_temperature, reader_id) VALUES (?, ?, ?, ?)";
-
-        try {
-            PreparedStatement ps = dbConnectionManager.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-
-            ps.setString(1, room.getRoomName());
-            ps.setInt(2, room.getArea());
-            ps.setDouble(3, room.getRoomTemperature());
-            ps.setInt(4, room.getReaderId());
-
-            ps.executeUpdate();
-
-            ResultSet keys = ps.getGeneratedKeys();
-            if (keys.next()) {
-                return new Room(
-                        keys.getInt(1),
-                        room.getRoomName(),
-                        room.getArea(),
-                        room.getRoomTemperature(),
-                        room.getReaderId()
-                );
-            }
-
-            return room;
-
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private Room update(Room room) {
-
-        String sql = "UPDATE " + tableName
-                + " SET room_name = ?, area = ?, room_temperature = ?, reader_id = ? WHERE id = ?";
-
-        try {
-            PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
-
-            ps.setString(1, room.getRoomName());
-            ps.setInt(2, room.getArea());
-            ps.setDouble(3, room.getRoomTemperature());
-            ps.setInt(4, room.getReaderId());
-            ps.setInt(5, room.getId());
-
-            int rowsAffected = ps.executeUpdate();
-            if (rowsAffected < 1) {
-                throw new IllegalArgumentException("Inget room med id " + room.getId() + " kunde uppdateras");
-            }
-
-            return room;
-
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    protected String getInsertSql() {
+        return "INSERT INTO " + tableName + " (room_name, area, room_temperature, reader_id) VALUES (?, ?, ?, ?)";
     }
 
     @Override
-    public Room delete(int id) {
-        Room toDelete = getById(id);
-        if (toDelete == null) {
-            return null;
-        }
-
-        String sql = "DELETE FROM " + tableName + " WHERE id = ?";
-
-        try {
-            PreparedStatement ps = dbConnectionManager.prepareStatement(sql);
-            ps.setInt(1, id);
-            ps.executeUpdate();
-
-            return toDelete;
-
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    protected String getUpdateSql() {
+        return "UPDATE " + tableName + " SET room_name = ?, area = ?, room_temperature = ?, reader_id = ? WHERE id = ?";
     }
 
-    /**
-     * Hämta room baserat på readerId (används när man "blippar" i CreateNewCleaningCommand).
-     */
+    @Override
+    protected String getDeleteSql() {
+        return "DELETE FROM " + tableName + " WHERE id = ?";
+    }
+
+    @Override
+    protected Room mapRow(ResultSet rs) throws SQLException {
+        return new Room(
+                rs.getInt("id"),
+                rs.getString("room_name").trim(),
+                rs.getInt("area"),
+                rs.getDouble("room_temperature"),
+                rs.getInt("reader_id")
+        );
+    }
+
+    @Override
+    protected void setInsertParameters(PreparedStatement ps, Room room) throws SQLException {
+        ps.setString(1, room.getRoomName());
+        ps.setInt(2, room.getArea());
+        ps.setDouble(3, room.getRoomTemperature());
+        ps.setInt(4, room.getReaderId());
+    }
+
+    @Override
+    protected void setUpdateParameters(PreparedStatement ps, Room room) throws SQLException {
+        ps.setString(1, room.getRoomName());
+        ps.setInt(2, room.getArea());
+        ps.setDouble(3, room.getRoomTemperature());
+        ps.setInt(4, room.getReaderId());
+        ps.setInt(5, room.getId());
+    }
+
+    @Override
+    protected Room createWithGeneratedId(int id, Room room) {
+        return new Room(
+                id,
+                room.getRoomName(),
+                room.getArea(),
+                room.getRoomTemperature(),
+                room.getReaderId()
+        );
+    }
+
+    @Override
+    protected int getId(Room room) {
+        return room.getId();
+    }
+
+    @Override
+    protected String getFindAllErrorMessage() {
+        return "Kunde inte hämta alla rooms";
+    }
+
+    @Override
+    protected String getGetByIdErrorMessage(int id) {
+        return "Kunde inte hämta room med id " + id;
+    }
+
+    @Override
+    protected String getInsertErrorMessage() {
+        return "Kunde inte spara room";
+    }
+
+    @Override
+    protected String getUpdateErrorMessage(int id) {
+        return "Kunde inte uppdatera room med id " + id;
+    }
+
+    @Override
+    protected String getDeleteErrorMessage(int id) {
+        return "Kunde inte ta bort room med id " + id;
+    }
+
+    @Override
+    protected String getUpdateFailMessage(int id) {
+        return "Inget room med id " + id + " kunde uppdateras";
+    }
+
     public Room getByReaderId(int readerId) {
-
         String sql = "SELECT id, room_name, area, room_temperature, reader_id FROM "
                 + tableName + " WHERE reader_id = ?";
 
@@ -185,19 +135,13 @@ public class RoomDao implements Dao<Room> {
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                return new Room(
-                        rs.getInt("id"),
-                        rs.getString("room_name").trim(),
-                        rs.getInt("area"),
-                        rs.getDouble("room_temperature"),
-                        rs.getInt("reader_id")
-                );
+                return mapRow(rs);
             }
 
             return null;
 
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DaoException("Kunde inte hämta room med readerId " + readerId, e);
         }
     }
 }

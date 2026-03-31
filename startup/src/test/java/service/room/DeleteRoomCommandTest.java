@@ -1,6 +1,7 @@
 package service.room;
 
 import domain.Room;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.DaoFactory;
@@ -30,7 +31,8 @@ public class DeleteRoomCommandTest {
     @Test
     void execute_whenDaoDeletesRoom_shouldReturnDeletedRoom() {
         Room deleted = new Room(3, "Litet rum", 12, 22.0, 9);
-        when(daoMock.delete(3)).thenReturn(deleted);
+
+        when(daoMock.delete(3)).thenReturn(Optional.of(deleted));
 
         DeleteRoomCommand command = new DeleteRoomCommand(3);
         command.init(daoFactoryMock);
@@ -45,8 +47,8 @@ public class DeleteRoomCommandTest {
     }
 
     @Test
-    void execute_whenDaoReturnsNull_shouldThrowServiceException() {
-        when(daoMock.delete(10)).thenReturn(null);
+    void execute_whenRoomDoesNotExist_shouldThrowServiceException() {
+        when(daoMock.delete(10)).thenReturn(Optional.empty());
 
         DeleteRoomCommand command = new DeleteRoomCommand(10);
         command.init(daoFactoryMock);

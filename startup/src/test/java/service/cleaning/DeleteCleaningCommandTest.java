@@ -1,6 +1,7 @@
 package service.cleaning;
 
 import domain.Cleaning;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.CleaningDao;
@@ -14,6 +15,7 @@ import static org.mockito.Mockito.*;
  *
  * @author Desbele Berihu
  */
+
 public class DeleteCleaningCommandTest {
 
     private CleaningDao daoMock;
@@ -31,7 +33,7 @@ public class DeleteCleaningCommandTest {
         int id = 3;
 
         Cleaning deleted = mock(Cleaning.class);
-        when(daoMock.delete(id)).thenReturn(deleted);
+        when(daoMock.delete(id)).thenReturn(Optional.of(deleted));
 
         DeleteCleaningCommand command = new DeleteCleaningCommand(id);
         command.init(daoFactoryMock);
@@ -56,10 +58,10 @@ public class DeleteCleaningCommandTest {
     }
 
     @Test
-    void execute_whenDaoReturnsNull_shouldThrowServiceException() {
+    void execute_whenCleaningDoesNotExist_shouldThrowServiceException() {
         int id = 10;
 
-        when(daoMock.delete(id)).thenReturn(null);
+        when(daoMock.delete(id)).thenReturn(Optional.empty());
 
         DeleteCleaningCommand command = new DeleteCleaningCommand(id);
         command.init(daoFactoryMock);

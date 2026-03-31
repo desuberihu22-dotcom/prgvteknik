@@ -1,6 +1,7 @@
 package service.cleaning;
 
 import domain.Cleaning;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.CleaningDao;
@@ -14,6 +15,7 @@ import static org.mockito.Mockito.*;
  *
  * @author Desbele Berihu
  */
+
 public class GetCleaningByIdCommandTest {
 
     private CleaningDao daoMock;
@@ -31,7 +33,7 @@ public class GetCleaningByIdCommandTest {
         int id = 5;
 
         Cleaning expected = mock(Cleaning.class);
-        when(daoMock.getById(id)).thenReturn(expected);
+        when(daoMock.getById(id)).thenReturn(Optional.of(expected));
 
         GetCleaningByIdCommand command = new GetCleaningByIdCommand(id);
         command.init(daoFactoryMock);
@@ -59,7 +61,7 @@ public class GetCleaningByIdCommandTest {
     void execute_whenCleaningNotFound_shouldThrowServiceException() {
         int id = 99;
 
-        when(daoMock.getById(id)).thenReturn(null);
+        when(daoMock.getById(id)).thenReturn(Optional.empty());
 
         GetCleaningByIdCommand command = new GetCleaningByIdCommand(id);
         command.init(daoFactoryMock);

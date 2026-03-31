@@ -3,6 +3,7 @@ package service.room;
 import domain.Room;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import repository.DaoException;
 import repository.DaoFactory;
 import repository.RoomDao;
 import service.ServiceException;
@@ -14,7 +15,6 @@ import static org.mockito.Mockito.*;
  *
  * @author Desbele Berihu
  */
-
 public class SaveRoomCommandTest {
 
     private RoomDao daoMock;
@@ -47,9 +47,9 @@ public class SaveRoomCommandTest {
     }
 
     @Test
-    void execute_whenDaoThrowsException_shouldThrowServiceException() {
+    void execute_whenDaoThrowsDaoException_shouldThrowServiceException() {
         Room input = new Room("FelRum", 20, 21.0, 300);
-        when(daoMock.save(input)).thenThrow(new RuntimeException("DB error"));
+        when(daoMock.save(input)).thenThrow(new DaoException("DB error"));
 
         SaveRoomCommand command = new SaveRoomCommand(input);
         command.init(daoFactoryMock);

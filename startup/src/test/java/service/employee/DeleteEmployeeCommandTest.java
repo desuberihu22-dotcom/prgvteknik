@@ -1,6 +1,7 @@
 package service.employee;
 
 import domain.Employee;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.DaoFactory;
@@ -30,7 +31,8 @@ public class DeleteEmployeeCommandTest {
     @Test
     void execute_whenDaoDeletes_returnsDeletedEmployee() {
         Employee deleted = new Employee(3, "Sofia", "Andersson", 1989);
-        when(daoMock.delete(3)).thenReturn(deleted);
+
+        when(daoMock.delete(3)).thenReturn(Optional.of(deleted));
 
         DeleteEmployeeCommand command = new DeleteEmployeeCommand(3);
         command.init(daoFactoryMock);
@@ -45,8 +47,8 @@ public class DeleteEmployeeCommandTest {
     }
 
     @Test
-    void execute_whenDaoReturnsNull_shouldThrowServiceException() {
-        when(daoMock.delete(10)).thenReturn(null);
+    void execute_whenEmployeeDoesNotExist_shouldThrowServiceException() {
+        when(daoMock.delete(10)).thenReturn(Optional.empty());
 
         DeleteEmployeeCommand command = new DeleteEmployeeCommand(10);
         command.init(daoFactoryMock);

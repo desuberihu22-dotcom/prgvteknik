@@ -1,13 +1,13 @@
 package service.cleaning;
 
 import domain.Cleaning;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.CleaningDao;
+import repository.DaoException;
 import repository.DaoFactory;
 import service.ServiceException;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -52,8 +52,8 @@ public class ListAllCleaningCommandTest {
     }
 
     @Test
-    void execute_whenDaoThrowsRuntimeException_shouldWrapInServiceException() {
-        when(daoMock.findAll()).thenThrow(new RuntimeException("DB-fel"));
+    void execute_whenDaoThrowsDaoException_shouldThrowServiceException() {
+        when(daoMock.findAll()).thenThrow(new DaoException("DB-fel"));
 
         assertThrows(ServiceException.class, command::execute);
 

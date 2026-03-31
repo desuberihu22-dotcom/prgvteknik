@@ -1,6 +1,7 @@
 package service.room;
 
 import domain.Room;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import repository.DaoFactory;
@@ -30,7 +31,8 @@ public class GetRoomByIdCommandTest {
     @Test
     void execute_whenRoomExists_shouldReturnRoom() {
         Room room = new Room(5, "Konferensrum C", 30, 21.5, 123);
-        when(daoMock.getById(5)).thenReturn(room);
+
+        when(daoMock.getById(5)).thenReturn(Optional.of(room));
 
         GetRoomByIdCommand command = new GetRoomByIdCommand(5);
         command.init(daoFactoryMock);
@@ -46,7 +48,7 @@ public class GetRoomByIdCommandTest {
 
     @Test
     void execute_whenRoomMissing_shouldThrowServiceException() {
-        when(daoMock.getById(10)).thenReturn(null);
+        when(daoMock.getById(10)).thenReturn(Optional.empty());
 
         GetRoomByIdCommand command = new GetRoomByIdCommand(10);
         command.init(daoFactoryMock);

@@ -4,6 +4,7 @@ import domain.Cleaning;
 import domain.Employee;
 import domain.Room;
 import java.time.LocalDateTime;
+import repository.DaoException;
 import service.BaseCommand;
 import service.ServiceException;
 
@@ -32,7 +33,6 @@ public class CreateNewCleaningCommand extends BaseCommand<Cleaning> {
         }
 
         try {
-
             Employee employee = daoFactory.getEmployeeDao().getByCardId(cardId);
             if (employee == null) {
                 throw new ServiceException("Ingen employee med cardId " + cardId + " hittades");
@@ -51,9 +51,11 @@ public class CreateNewCleaningCommand extends BaseCommand<Cleaning> {
 
             return daoFactory.getCleaningDao().save(cleaning);
 
-        } catch (RuntimeException e) {
+        } catch (ServiceException e) {
+            throw e;
 
-            throw new ServiceException("Kunde inte skapa cleaning: " + e.getMessage());
+        } catch (DaoException e) {
+            throw new ServiceException("Kunde inte skapa cleaning", e);
         }
     }
 }

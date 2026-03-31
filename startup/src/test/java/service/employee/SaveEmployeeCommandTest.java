@@ -3,6 +3,7 @@ package service.employee;
 import domain.Employee;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import repository.DaoException;
 import repository.DaoFactory;
 import repository.EmployeeDao;
 import service.ServiceException;
@@ -42,9 +43,9 @@ public class SaveEmployeeCommandTest {
     }
 
     @Test
-    void execute_whenDaoThrows_shouldThrowServiceException() {
+    void execute_whenDaoThrowsDaoException_shouldThrowServiceException() {
         Employee input = new Employee(0, "Fel", "User", 1990);
-        when(daoMock.save(input)).thenThrow(new RuntimeException("DB-fel"));
+        when(daoMock.save(input)).thenThrow(new DaoException("DB-fel"));
 
         SaveEmployeeCommand command = new SaveEmployeeCommand(input);
         command.init(daoFactoryMock);

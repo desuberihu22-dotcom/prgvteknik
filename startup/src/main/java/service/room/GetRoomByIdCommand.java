@@ -1,6 +1,7 @@
 package service.room;
 
 import domain.Room;
+import repository.DaoException;
 import service.BaseCommand;
 import service.ServiceException;
 
@@ -24,16 +25,16 @@ public class GetRoomByIdCommand extends BaseCommand<Room> {
         }
 
         try {
-            Room room = daoFactory.getRoomDao().getById(id);
+            return daoFactory.getRoomDao()
+                    .getById(id)
+                    .orElseThrow(()
+                            -> new ServiceException("Inget room med id " + id + " hittades"));
 
-            if (room == null) {
-                throw new ServiceException("Inget room med id " + id + " hittades");
-            }
-            return room;
+        } catch (ServiceException e) {
+            throw e;
 
-        } catch (RuntimeException e) {
-            throw new ServiceException(
-                    "Fel vid hämtning av room med id " + id + ": " + e.getMessage());
+        } catch (DaoException e) {
+            throw new ServiceException("Fel vid hämtning av room med id " + id, e);
         }
     }
 }

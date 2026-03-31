@@ -1,6 +1,7 @@
 package service.employee;
 
 import domain.Employee;
+import repository.DaoException;
 import service.BaseCommand;
 import service.ServiceException;
 
@@ -8,7 +9,6 @@ import service.ServiceException;
  *
  * @author Desbele Berihu
  */
-
 public class DeleteEmployeeCommand extends BaseCommand<Employee> {
 
     private final int id;
@@ -25,20 +25,16 @@ public class DeleteEmployeeCommand extends BaseCommand<Employee> {
         }
 
         try {
+            return daoFactory.getEmployeeDao()
+                    .delete(id)
+                    .orElseThrow(()
+                            -> new ServiceException("Ingen employee med id " + id + " kunde tas bort"));
 
-            Employee deleted = daoFactory.getEmployeeDao().delete(id);
+        } catch (ServiceException e) {
+            throw e;
 
-            if (deleted == null) {
-                throw new ServiceException("Ingen employee med id " + id + " kunde tas bort");
-            }
-
-            return deleted;
-
-        } catch (RuntimeException e) {
-
-            throw new ServiceException(
-                    "Kunde inte ta bort employee med id " + id + ": " + e.getMessage()
-            );
+        } catch (DaoException e) {
+            throw new ServiceException("Kunde inte ta bort employee med id " + id, e);
         }
     }
 }

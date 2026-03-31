@@ -1,6 +1,9 @@
 package repository;
 
 /**
+ * Denna klass skapar DAO-objekt.
+ *
+ * Används för att få rätt DAO utan att behöva skapa dem direkt i andra klasser.
  *
  * @author Desbele Berihu
  */
