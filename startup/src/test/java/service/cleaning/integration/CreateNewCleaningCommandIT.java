@@ -3,6 +3,7 @@ package service.cleaning.integration;
 import domain.Cleaning;
 import domain.Employee;
 import domain.Room;
+import java.util.Random;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import service.CommandRunner;
@@ -10,15 +11,12 @@ import service.cleaning.CreateNewCleaningCommand;
 import service.employee.SaveEmployeeCommand;
 import service.room.SaveRoomCommand;
 
-import java.util.concurrent.ThreadLocalRandom;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  *
  * @author Desbele Berihu
  */
-
 class CreateNewCleaningCommandIT {
 
     private CommandRunner runner;
@@ -30,9 +28,9 @@ class CreateNewCleaningCommandIT {
 
     @Test
     void shouldCreateCleaningFromCardIdAndReaderId() {
-
-        int cardId = ThreadLocalRandom.current().nextInt(10000, 99999);
-        int readerId = ThreadLocalRandom.current().nextInt(10000, 99999);
+        Random random = new Random();
+        int cardId = random.nextInt(90000) + 10000;
+        int readerId = random.nextInt(90000) + 10000;
 
         Employee emp = runner.execute(
                 new SaveEmployeeCommand(new Employee("Clean", "Tester", 1992, cardId))

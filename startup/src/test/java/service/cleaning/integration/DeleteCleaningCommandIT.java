@@ -19,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Desbele Berihu
  */
-
 class DeleteCleaningCommandIT {
 
     private CommandRunner runner;
@@ -38,7 +37,7 @@ class DeleteCleaningCommandIT {
         int readerId = random.nextInt(90000) + 10000;
 
         runner.execute(new SaveEmployeeCommand(
-                new Employee("Delete", "Cleaning", 1991, cardId)));
+                new Employee("Isak", "Berihu", 1991, cardId)));
 
         runner.execute(new SaveRoomCommand(
                 new Room("DeleteRoom", 16, 20.0, readerId)));
